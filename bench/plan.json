@@ -1,0 +1,12 @@
+{
+  "defaults": {
+    "iterations": 100,
+    "browsers": ["chrome", "firefox", "webkit", "moli", "obscura", "oxi", "browserr", "kitesurf"],
+    "scenarios": ["cold", "warm"]
+  },
+  "runs": [
+    { "name": "karl-fail", "url": "https://karl.fail/", "iterations": 100 },
+    { "name": "google-de", "url": "https://www.google.de/", "iterations": 10 },
+    { "name": "amazon-de", "url": "https://www.amazon.de/", "iterations": 5 }
+  ]
+}

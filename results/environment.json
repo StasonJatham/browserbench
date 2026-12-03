@@ -1,0 +1,101 @@
+{
+  "os": "Darwin 27.2.0 arm64",
+  "macos": "27.2.1",
+  "model": "Mac16,13",
+  "chip": "Apple M4",
+  "cores": 10,
+  "total_mem_gb": 16,
+  "node": "v26.13.1",
+  "date": "2026-12-03T06:18:35.355Z",
+  "target": [
+    "https://karl.fail/",
+    "https://www.google.de/",
+    "https://www.amazon.de/"
+  ],
+  "plan": [
+    {
+      "name": "karl-fail",
+      "url": "https://karl.fail/",
+      "iterations": 100,
+      "scenarios": [
+        "cold",
+        "warm"
+      ]
+    },
+    {
+      "name": "google-de",
+      "url": "https://www.google.de/",
+      "iterations": 10,
+      "scenarios": [
+        "cold",
+        "warm"
+      ]
+    },
+    {
+      "name": "amazon-de",
+      "url": "https://www.amazon.de/",
+      "iterations": 5,
+      "scenarios": [
+        "cold",
+        "warm"
+      ]
+    }
+  ],
+  "versions": {
+    "chrome": "Google Chrome 158.0.8127.89",
+    "firefox": "159.0",
+    "webkit": "27.2",
+    "moli": "moli 1.1.29",
+    "obscura": "obscura 0.2.8",
+    "oxi": "oxibrowser 0.28.0",
+    "browserr": "browserr 1.0.2",
+    "kitesurf": "1c9fd88"
+  },
+  "install_size_kb": {
+    "moli": 100112,
+    "obscura": 144936,
+    "oxi": 234648,
+    "browserr": 98924,
+    "kitesurf": 650160
+  },
+  "playwright": "1.65.2",
+  "command": "node bench/run.mjs --plan bench/plan.json",
+  "latency_probe": {
+    "before": {
+      "samples_ms": [
+        111.4,
+        43,
+        24.2,
+        29,
+        49.3
+      ],
+      "p50_ms": 43,
+      "min_ms": 24.2,
+      "max_ms": 111.4
+    },
+    "after": {
+      "samples_ms": [
+        435.7,
+        32.8,
+        30,
+        26,
+        25.1
+      ],
+      "p50_ms": 30,
+      "min_ms": 25.1,
+      "max_ms": 435.7
+    }
+  },
+  "oxi_har_probe": {
+    "wall_ms": 490,
+    "exit_code": 0,
+    "har": {
+      "requests": 1,
+      "bytes": 37023,
+      "by_status": {
+        "200": 1
+      }
+    },
+    "stderr": ""
+  }
+}

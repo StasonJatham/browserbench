@@ -1,0 +1,12 @@
+node_modules/
+browsers/
+kitesurf-src/
+dist/
+results/logs/
+results/run.log
+results/bench.pid
+results/raw/*.error.txt
+results/screenshots/amazon-*
+results/screenshots/google-*
+.DS_Store
+*.log
