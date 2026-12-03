@@ -2,7 +2,7 @@
 
 Benchmarks agent browsers on real pages: load time, screenshots, network capture, CPU, RAM and rendering correctness. One visit = start (or reuse) browser → load page → screenshot → collect metrics → close.
 
-Targets: Google Chrome, Firefox (Playwright build), WebKit, [Moli](https://github.com/lexmount/moli), [Obscura](https://github.com/h4ckf0r0day/obscura), [OxiBrowser](https://github.com/project-oxi/oxibrowser), [Browserr](https://github.com/Omodaka9375/browserr), [Kitesurf](https://github.com/cloudflare/kitesurf).
+Targets: [Google Chrome](https://github.com/chromium/chromium), [Firefox](https://github.com/mozilla-firefox/firefox) (Playwright build), [WebKit](https://github.com/WebKit/WebKit), [Moli](https://github.com/lexmount/moli), [Obscura](https://github.com/h4ckf0r0day/obscura), [OxiBrowser](https://github.com/project-oxi/oxibrowser), [Browserr](https://github.com/Omodaka9375/browserr), [Kitesurf](https://github.com/cloudflare/kitesurf).
 
 <!-- BENCH:START -->
 
@@ -29,9 +29,10 @@ Equal-weight mean rank across cold total/CPU/peak RSS/startup and warm navigatio
 | 5 | **browserr** | 4.57 | 4.25 | 5.00 |
 | 6 | **chrome** | 5.57 | 6.00 | 5.33 |
 | 7 | **firefox** | 6.57 | 7.00 | 6.67 |
-**Winner: obscura** (average rank 1.43 of 7). Kitesurf is warm-only (no cold start) and ranks 8 on warm metrics.
 
 <!-- BENCH:END -->
+
+Capacity estimates for 1000 sessions: [SCALING.md](SCALING.md).
 
 ## Setup
 

@@ -10,14 +10,14 @@ export const DEFAULT_BROWSERS = ["chrome", "firefox", "webkit", "moli", "obscura
 // mode: launch = Playwright-managed process; cdp = local CDP server started per visit;
 // oxi/browserr = their own automation protocols; kitesurf = long-running external dev server.
 export const BROWSERS = {
-  chrome: { label: "Google Chrome (system)", family: "Chromium", protocol: "Playwright", mode: "launch", versionCmd: ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "--version"], path: "/Applications/Google Chrome.app" },
-  firefox: { label: "Firefox (Playwright build)", family: "Gecko", protocol: "Playwright", mode: "launch" },
-  webkit: { label: "WebKit (Playwright build)", family: "WebKit", protocol: "Playwright", mode: "launch" },
-  moli: { label: "Moli", family: "Moli (Rust)", protocol: "CDP", mode: "cdp", bin: "moli/moli", args: ["serve", "--layout", "--resource"], versionCmd: ["browsers/moli/moli", "--version"], path: "browsers/moli/moli" },
-  obscura: { label: "Obscura", family: "Obscura (Rust)", protocol: "CDP", mode: "cdp", bin: "obscura/obscura", args: ["serve"], versionCmd: ["browsers/obscura/obscura", "--version"], path: "browsers/obscura" },
-  oxi: { label: "OxiBrowser", family: "OxiBrowser (Rust/Boa)", protocol: "CLI session", mode: "oxi", bin: "oxi/oxibrowser", versionCmd: ["browsers/oxi/oxibrowser", "--version"], path: "browsers/oxi" },
-  browserr: { label: "Browserr", family: "Browserr (Servo)", protocol: "native driver socket", mode: "browserr", bin: "browserr/engine", cold: true, warm: true, versionCmd: ["browsers/browserr/engine", "--version"], path: "browsers/browserr" },
-  kitesurf: { label: "Kitesurf", family: "Kitesurf (Cloudflare Workers)", protocol: "CDP WebSocket", mode: "kitesurf", port: 8787, cold: false, warm: true, versionCmd: ["git", "-C", "kitesurf-src", "rev-parse", "--short", "HEAD"], path: "kitesurf-src" },
+  chrome: { label: "Google Chrome (system)", repo: "https://github.com/chromium/chromium", family: "Chromium", protocol: "Playwright", mode: "launch", versionCmd: ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "--version"], path: "/Applications/Google Chrome.app" },
+  firefox: { label: "Firefox (Playwright build)", repo: "https://github.com/mozilla-firefox/firefox", family: "Gecko", protocol: "Playwright", mode: "launch" },
+  webkit: { label: "WebKit (Playwright build)", repo: "https://github.com/WebKit/WebKit", family: "WebKit", protocol: "Playwright", mode: "launch" },
+  moli: { label: "Moli", repo: "https://github.com/lexmount/moli", family: "Moli (Rust)", protocol: "CDP", mode: "cdp", bin: "moli/moli", args: ["serve", "--layout", "--resource"], versionCmd: ["browsers/moli/moli", "--version"], path: "browsers/moli/moli" },
+  obscura: { label: "Obscura", repo: "https://github.com/h4ckf0r0day/obscura", family: "Obscura (Rust)", protocol: "CDP", mode: "cdp", bin: "obscura/obscura", args: ["serve"], versionCmd: ["browsers/obscura/obscura", "--version"], path: "browsers/obscura" },
+  oxi: { label: "OxiBrowser", repo: "https://github.com/project-oxi/oxibrowser", family: "OxiBrowser (Rust/Boa)", protocol: "CLI session", mode: "oxi", bin: "oxi/oxibrowser", versionCmd: ["browsers/oxi/oxibrowser", "--version"], path: "browsers/oxi" },
+  browserr: { label: "Browserr", repo: "https://github.com/Omodaka9375/browserr", family: "Browserr (Servo)", protocol: "native driver socket", mode: "browserr", bin: "browserr/engine", cold: true, warm: true, versionCmd: ["browsers/browserr/engine", "--version"], path: "browsers/browserr" },
+  kitesurf: { label: "Kitesurf", repo: "https://github.com/cloudflare/kitesurf", family: "Kitesurf (Cloudflare Workers)", protocol: "CDP WebSocket", mode: "kitesurf", port: 8787, cold: false, warm: true, versionCmd: ["git", "-C", "kitesurf-src", "rev-parse", "--short", "HEAD"], path: "kitesurf-src" },
 };
 
 export function loadPlan(cli) {

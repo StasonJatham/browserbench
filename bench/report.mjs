@@ -220,7 +220,7 @@ md += `\n## Overall ranking — ${primaryRun}\n\n`;
 md += `Equal-weight mean rank across cold total/CPU/peak RSS/startup and warm navigation/CPU/peak RSS. Lower is better; only groups that rendered are ranked.\n\n`;
 md += table(["#", "Browser", "Overall", "Cold", "Warm"], ["r", "l", "r", "r", "r"],
   overallRank.map((x, i) => [i + 1, `**${x.browser}**`, x.score.toFixed(2), coldScore[x.browser]?.toFixed(2) ?? "—", warmScore[x.browser]?.toFixed(2) ?? "—"]));
-md += `\n**Winner: ${overallRank[0]?.browser ?? "—"}** (average rank ${overallRank[0]?.score.toFixed(2) ?? "—"} of ${overallRank.length}). ${warmRank.find((x) => x.browser === "kitesurf") ? `Kitesurf is warm-only (no cold start) and ranks ${warmRank.findIndex((x) => x.browser === "kitesurf") + 1} on warm metrics.` : ""}\n`;
+
 md += `\n## Final comparison — ${primaryRun} (medians)\n\n`;
 md += table(["Browser", "OK", "Cold start", "Cold nav", "Cold total", "Cold CPU", "Cold RSS", "Warm nav", "Warm CPU", "Warm RSS", "Rendered"],
   ["l", ...Array(10).fill("r")],

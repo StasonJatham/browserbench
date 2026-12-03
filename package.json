@@ -9,7 +9,8 @@
     "setup": "./setup.sh",
     "bench:start": "node bench/benchctl.mjs start",
     "bench:status": "node bench/benchctl.mjs status",
-    "bench:stop": "node bench/benchctl.mjs stop"
+    "bench:stop": "node bench/benchctl.mjs stop",
+    "scaling": "node bench/scaling.mjs"
   },
   "keywords": [],
   "author": "",

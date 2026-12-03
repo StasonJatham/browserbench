@@ -1,6 +1,6 @@
 # Agent browser benchmark
 
-Generated 2026-12-03T07:06:32.144Z. Plan: karl-fail (https://karl.fail/) ×100, google-de (https://www.google.de/) ×10, amazon-de (https://www.amazon.de/) ×5.
+Generated 2026-12-03T07:07:40.187Z. Plan: karl-fail (https://karl.fail/) ×100, google-de (https://www.google.de/) ×10, amazon-de (https://www.amazon.de/) ×5.
 
 ## Environment
 
@@ -39,8 +39,6 @@ Equal-weight mean rank across cold total/CPU/peak RSS/startup and warm navigatio
 | 5 | **browserr** | 4.57 | 4.25 | 5.00 |
 | 6 | **chrome** | 5.57 | 6.00 | 5.33 |
 | 7 | **firefox** | 6.57 | 7.00 | 6.67 |
-**Winner: obscura** (average rank 1.43 of 7). Kitesurf is warm-only (no cold start) and ranks 8 on warm metrics.
-
 ## Final comparison — karl-fail (medians)
 
 | Browser | OK | Cold start | Cold nav | Cold total | Cold CPU | Cold RSS | Warm nav | Warm CPU | Warm RSS | Rendered |
