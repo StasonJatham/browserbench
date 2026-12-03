@@ -227,27 +227,37 @@ function capacityOverview({ readme = false } = {}) {
   if (existsSync(measuredPath)) {
     const { trials, p95LimitMs, passFloor } = JSON.parse(readFileSync(measuredPath, "utf8"));
     if (byEfficiency) {
-      const measured = trials.filter((trial) => trial.successfulVisitsPerSecond > 0);
-      const browsers = new Set(measured.map(({ browser }) => browser));
-      const levels = Map.groupBy(measured, ({ concurrency }) => concurrency);
-      const common = [...levels].filter(([, rows]) => new Set(rows.map(({ browser }) => browser)).size === browsers.size)
-        .sort(([a], [b]) => b - a)[0];
-      if (!common) return "";
-      const [concurrency, rows] = common;
-      rows.sort((a, b) => b.successfulVisitsPerSecond - a.successfulVisitsPerSecond);
+      const measured = trials.filter((trial) => trial.wallMs > 0 && trial.records?.length && trial.rssMiB != null)
+        .map((trial) => ({ ...trial, attemptsPerMinute: trial.records.length * 60_000 / trial.wallMs }))
+        .sort((a, b) => b.attemptsPerMinute - a.attemptsPerMinute || a.rssMiB - b.rssMiB);
+      const rows = [512, 1024].flatMap((budget) => {
+        const best = measured.find((trial) => trial.rssMiB <= budget);
+        return best ? [{ ...best, budget }] : [];
+      });
+      if (!rows.length) return "";
       const displayName = (id) => BROWSERS[id]?.label.split(" (")[0] ?? id;
-      const leader = rows[0], peak = measured.slice().sort((a, b) => b.successfulVisitsPerSecond - a.successfulVisitsPerSecond)[0];
+      const leaders = [...new Set(rows.map(({ browser }) => displayName(browser)))];
+      const peak = measured[0];
+      const topBudget = rows.at(-1);
+      const control = measured.find((trial) => trial.browser === "chrome" && trial.concurrency === topBudget.concurrency);
+      const controlNote = control && topBudget.browser !== control.browser
+        ? `At the same ${control.concurrency} sessions, Chrome recorded ${fmt(control.attemptsPerMinute)} attempts/min and used ${fmt(control.rssMiB)} MiB peak RSS. `
+        : "";
       const prefix = readme ? "results/" : "";
       const links = `[Recorded isolated ramp](${prefix}CONCURRENCY.md)${existsSync(join(OUT, "CONCURRENCY-KITESURF.md")) ? ` · [Kitesurf shared-server results](${prefix}CONCURRENCY-KITESURF.md)` : ""}`;
-      return `## Measured parallel throughput: ${displayName(leader.browser)}
+      return `## Parallel throughput on a small memory budget
 
-At ${concurrency} warm \`karl.fail\` sessions, the highest level measured for every isolated browser in the ramp, ${displayName(leader.browser)} led at **${fmt(leader.successfulVisitsPerSecond, 1)} visits/s**. The highest rate at any tested level was **${fmt(peak.successfulVisitsPerSecond, 1)} visits/s** for ${displayName(peak.browser)} at ${peak.concurrency} sessions (p95 ${fmt(peak.p95)} ms).
+**${leaders.join(" and ")}** had the highest measured attempt rates within the browser RAM budgets below. Throughput counts all finished attempts, including errors and render failures. The failed-check count includes both.
 
-${table(["Browser", "Recorded visits/s", "p95 (ms)", "CPU/visit (ms)", "Peak RSS (MiB)"], ["l", "r", "r", "r", "r"],
-    rows.map((t) => [t.browser, fmt(t.successfulVisitsPerSecond, 1), fmt(t.p95, 1),
-      fmt(t.cpuCores == null ? null : t.cpuCores * 1000 / t.successfulVisitsPerSecond, 1), fmt(t.rssMiB, 1)]))}
+${table(["Browser RAM budget (MiB)", "Browser", "Warm sessions", "Attempts/min", "Failed checks", "Peak RSS (MiB)", "Average CPU cores"],
+    ["r", "l", "r", "r", "r", "r", "r"], rows.map((t) => [
+      t.budget, displayName(t.browser), t.concurrency, fmt(t.attemptsPerMinute), `${t.records.length - t.ok}/${t.records.length}`,
+      fmt(t.rssMiB), fmt(t.cpuCores, 1),
+    ]))}
 
-These rates use the visits counted by the original ramp. Its stop rules limited which higher levels were tested. ${links}.`;
+${controlNote}The highest rate across the isolated ramp was **${fmt(peak.attemptsPerMinute)} attempts/min** for ${displayName(peak.browser)} at ${peak.concurrency} sessions and ${fmt(peak.rssMiB)} MiB peak RSS.
+
+Rates are extrapolated from short, warm \`karl.fail\` batches on this Mac with four measured visits per session. The original ramp required verified warmups and stopped increasing concurrency at its first missed render, latency, or memory target. Sustained throughput across varied CT hostnames and other machines remains unmeasured. ${links}.`;
     }
     const best = new Map();
     for (const trial of trials) {
@@ -416,9 +426,9 @@ function efficiencyOverview() {
   const winner = overall[0];
   const fastest = overall.slice().sort((a, b) => a.wall - b.wall)[0];
   const name = (id) => BROWSERS[id]?.label.split(" (")[0] ?? id;
-  let section = winner ? `## Speed and efficiency leader: ${name(winner.browser)}
+  let section = winner ? `## Combined per-visit efficiency
 
-**${fmt(winner.score, 3)}× ${name(reference)}’s combined cost** across ${winner.cells} workload-and-mode pairs. Relative cost was ${fmt(winner.wall, 2)}× for visit time, ${fmt(winner.cpu, 2)}× for CPU, and ${fmt(winner.rss, 2)}× for peak RSS.${fastest.browser !== winner.browser ? ` **${name(fastest.browser)}** led on visit time alone.` : ""}
+**${name(winner.browser)}** led at **${fmt(winner.score, 3)}× ${name(reference)}’s combined cost** across ${winner.cells} workload-and-mode pairs. Relative cost was ${fmt(winner.wall, 2)}× for visit time, ${fmt(winner.cpu, 2)}× for CPU, and ${fmt(winner.rss, 2)}× for peak RSS.${fastest.browser !== winner.browser ? ` **${name(fastest.browser)}** had the shortest aggregate visit time.` : ""}
 
 ` : "## Speed and efficiency ranking\n\n";
   section += `Lower is better. The score is a geometric mean of equally weighted median visit time, mean CPU per visit, and p95 peak RSS, each normalized to ${name(reference)} on the same page and mode. Each page carries equal weight. Overall ranks require complete metrics for all pages in both modes.
@@ -447,7 +457,7 @@ The ranking uses completed captures even when their visual check failed. It meas
 const highlights = readmeOverview();
 const capacity = capacityOverview();
 const winner = byEfficiency ? efficiencyOverview() : highlights.winner;
-const lead = [winner, capacity].filter(Boolean).join("\n\n");
+const lead = [capacity, winner].filter(Boolean).join("\n\n");
 if (lead) md = md.replace("## Environment", `${lead}\n\n## Environment`);
 if (Object.values(visualReview).length) {
   md += `\n## Visual review\n\nThe saved samples can reveal visual defects that the heuristic missed. The verified view excludes failed reviewed groups. The efficiency view retains completed captures from those groups.\n\n`;
@@ -463,7 +473,7 @@ if (values.readme) {
   const from = readme.indexOf(start);
   const to = readme.indexOf(end);
   if (from < 0 || to < from) throw new Error("README benchmark markers missing or out of order");
-  writeFileSync(readmePath, `${readme.slice(0, from + start.length)}\n\n${[winner, capacityOverview({ readme: true }), highlights.section.trim()].filter(Boolean).join("\n\n")}\n\n${readme.slice(to)}`);
+  writeFileSync(readmePath, `${readme.slice(0, from + start.length)}\n\n${[capacityOverview({ readme: true }), winner, highlights.section.trim()].filter(Boolean).join("\n\n")}\n\n${readme.slice(to)}`);
 }
 
 writeFileSync(join(OUT, "REPORT.md"), md);

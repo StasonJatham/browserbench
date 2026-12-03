@@ -1,10 +1,23 @@
 # Agent browser benchmark
 
-Generated 2026-12-03T14:25:04.863Z.
+Generated 2026-12-03T14:39:24.951Z.
 
-## Speed and efficiency leader: WebKit
+## Parallel throughput on a small memory budget
 
-**0.259× Google Chrome’s combined cost** across 8 workload-and-mode pairs. Relative cost was 1.18× for visit time, 0.10× for CPU, and 0.14× for peak RSS. **Google Chrome** led on visit time alone.
+**Obscura** had the highest measured attempt rates within the browser RAM budgets below. Throughput counts all finished attempts, including errors and render failures. The failed-check count includes both.
+
+| Browser RAM budget (MiB) | Browser | Warm sessions | Attempts/min | Failed checks | Peak RSS (MiB) | Average CPU cores |
+| --: | :-- | --: | --: | --: | --: | --: |
+| 512 | Obscura | 4 | 456 | 0/16 | 286 | 0.7 |
+| 1024 | Obscura | 8 | 734 | 0/32 | 572 | 1.1 |
+
+At the same 8 sessions, Chrome recorded 285 attempts/min and used 5173 MiB peak RSS. The highest rate across the isolated ramp was **833 attempts/min** for Browserr at 32 sessions and 2951 MiB peak RSS.
+
+Rates are extrapolated from short, warm `karl.fail` batches on this Mac with four measured visits per session. The original ramp required verified warmups and stopped increasing concurrency at its first missed render, latency, or memory target. Sustained throughput across varied CT hostnames and other machines remains unmeasured. [Recorded isolated ramp](CONCURRENCY.md) · [Kitesurf shared-server results](CONCURRENCY-KITESURF.md).
+
+## Combined per-visit efficiency
+
+**WebKit** led at **0.259× Google Chrome’s combined cost** across 8 workload-and-mode pairs. Relative cost was 1.18× for visit time, 0.10× for CPU, and 0.14× for peak RSS. **Google Chrome** had the shortest aggregate visit time.
 
 Lower is better. The score is a geometric mean of equally weighted median visit time, mean CPU per visit, and p95 peak RSS, each normalized to Google Chrome on the same page and mode. Each page carries equal weight. Overall ranks require complete metrics for all pages in both modes.
 
@@ -34,20 +47,6 @@ The ranking uses completed captures even when their visual check failed. It meas
 ```
 
 Shorter bars indicate lower combined cost. `n` is the number of workload-and-mode pairs.
-
-## Measured parallel throughput: Obscura
-
-At 8 warm `karl.fail` sessions, the highest level measured for every isolated browser in the ramp, Obscura led at **12.2 visits/s**. The highest rate at any tested level was **13.9 visits/s** for Browserr at 32 sessions (p95 3845 ms).
-
-| Browser | Recorded visits/s | p95 (ms) | CPU/visit (ms) | Peak RSS (MiB) |
-| :-- | --: | --: | --: | --: |
-| obscura | 12.2 | 720.7 | 88.8 | 572.0 |
-| browserr | 9.3 | 927.0 | 102.2 | 1245.7 |
-| webkit | 6.3 | 1558.8 | 48.1 | 1020.2 |
-| chrome | 4.7 | 2067.6 | 779.4 | 5172.6 |
-| firefox | 3.4 | 2983.5 | 1436.6 | 7464.4 |
-
-These rates use the visits counted by the original ramp. Its stop rules limited which higher levels were tested. [Recorded isolated ramp](CONCURRENCY.md) · [Kitesurf shared-server results](CONCURRENCY-KITESURF.md).
 
 ## Environment
 
