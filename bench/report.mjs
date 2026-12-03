@@ -195,6 +195,32 @@ const primaryRun = (env.plan || []).find((p) => summary.runs[p.name])?.name || O
 const gg = (browser, scenario) => summary.groups[`${primaryRun}__${browser}__${scenario}`];
 const cmpBrowsers = [...new Set(Object.values(summary.groups).filter((g) => g.run === primaryRun).map((g) => g.browser))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
 const cell = (g, m, suffix = " ms") => (g ? `${fmt(mv(g, m))}${suffix}` : "—");
+// Overall ranking: equal-weight mean rank across cold and warm base metrics.
+const renderedGroup = (b, sc) => { const x = gg(b, sc); return x && (x.render_match_rate ?? 0) >= 0.8 ? x : null; };
+const rankFor = (browsers, specs) => {
+  const ranks = Object.fromEntries(browsers.map((b) => [b, []]));
+  for (const [sc, metric] of specs) {
+    const vals = browsers.map((b) => [b, renderedGroup(b, sc)]).filter(([, g]) => g && mv(g, metric) != null)
+      .map(([b, g]) => [b, mv(g, metric)]).sort((a, b) => a[1] - b[1]);
+    vals.forEach(([b], i) => ranks[b].push(i + 1));
+  }
+  return Object.entries(ranks).filter(([, r]) => r.length).map(([b, r]) => ({ browser: b, score: r.reduce((a, x) => a + x, 0) / r.length, metrics: r.length })).sort((a, b) => a.score - b.score);
+};
+const coldSpecs = [["cold", "total_ms"], ["cold", "cpu_ms"], ["cold", "peak_rss_mb"], ["cold", "startup_ms"]];
+const warmSpecs = [["warm", "navigation_ms"], ["warm", "cpu_ms"], ["warm", "peak_rss_mb"]];
+const coldBrowsers = cmpBrowsers.filter((b) => renderedGroup(b, "cold"));
+const allBrowsers = cmpBrowsers;
+const coldRank = rankFor(coldBrowsers, coldSpecs);
+const warmRank = rankFor(allBrowsers, warmSpecs);
+const overallRank = rankFor(coldBrowsers, [...coldSpecs, ...warmSpecs]);
+const coldScore = Object.fromEntries(coldRank.map((x) => [x.browser, x.score]));
+const warmScore = Object.fromEntries(warmRank.map((x) => [x.browser, x.score]));
+
+md += `\n## Overall ranking — ${primaryRun}\n\n`;
+md += `Equal-weight mean rank across cold total/CPU/peak RSS/startup and warm navigation/CPU/peak RSS. Lower is better; only groups that rendered are ranked.\n\n`;
+md += table(["#", "Browser", "Overall", "Cold", "Warm"], ["r", "l", "r", "r", "r"],
+  overallRank.map((x, i) => [i + 1, `**${x.browser}**`, x.score.toFixed(2), coldScore[x.browser]?.toFixed(2) ?? "—", warmScore[x.browser]?.toFixed(2) ?? "—"]));
+md += `\n**Winner: ${overallRank[0]?.browser ?? "—"}** (average rank ${overallRank[0]?.score.toFixed(2) ?? "—"} of ${overallRank.length}). ${warmRank.find((x) => x.browser === "kitesurf") ? `Kitesurf is warm-only (no cold start) and ranks ${warmRank.findIndex((x) => x.browser === "kitesurf") + 1} on warm metrics.` : ""}\n`;
 md += `\n## Final comparison — ${primaryRun} (medians)\n\n`;
 md += table(["Browser", "OK", "Cold start", "Cold nav", "Cold total", "Cold CPU", "Cold RSS", "Warm nav", "Warm CPU", "Warm RSS", "Rendered"],
   ["l", ...Array(10).fill("r")],
@@ -296,7 +322,7 @@ md += `- Kitesurf runs on a local long-lived \`pnpm run dev\` Workers server, so
 md += `\n## Files\n\n- \`raw/<run>__<browser>__<scenario>.jsonl\` — one full record per visit.\n- \`summary.json\` / \`summary.csv\` — aggregates and flat per-visit table.\n- \`screenshots/\` — sample visits (1, middle, last).\n- \`environment.json\` — host, versions, install sizes, latency, Oxi HAR probe.\n- \`logs/\` — browser server stderr.\n`;
 
 // Keep the README's management block in sync between these markers.
-const startMarker = `\n## Final comparison — `;
+const startMarker = `\n## Overall ranking — `;
 const startAt = md.indexOf(startMarker);
 const endAt = md.indexOf("\n## ", startAt + 1);
 if (startAt >= 0 && endAt > startAt) {
@@ -314,6 +340,7 @@ if (startAt >= 0 && endAt > startAt) {
     best("cold", "peak_rss_mb", "MB") && `- Lowest cold peak memory: **${best("cold", "peak_rss_mb", "MB")}**`,
     best("warm", "navigation_ms", "ms") && `- Fastest warm navigation: **${best("warm", "navigation_ms", "ms")}**`,
     best("warm", "peak_rss_mb", "MB") && `- Lowest warm memory: **${best("warm", "peak_rss_mb", "MB")}**`,
+    overallRank[0] && `- **Overall winner: ${overallRank[0].browser}** (equal-weight mean rank ${overallRank[0].score.toFixed(2)} of ${overallRank.length})`,
   ].filter(Boolean).join("\n");
   const readmePath = join(ROOT, "README.md");
   if (existsSync(readmePath)) {
