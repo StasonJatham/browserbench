@@ -324,7 +324,7 @@ md += `\n## Files\n\n- \`raw/<run>__<browser>__<scenario>.jsonl\` — one full r
 // Keep the README's management block in sync between these markers.
 const startMarker = `\n## Overall ranking — `;
 const startAt = md.indexOf(startMarker);
-const endAt = md.indexOf("\n## ", startAt + 1);
+const endAt = md.indexOf(`\n## ${Object.keys(summary.runs)[0]} — `, startAt);
 if (startAt >= 0 && endAt > startAt) {
   const management = md.slice(startAt, endAt);
   const best = (scenario, metric, unit) => {

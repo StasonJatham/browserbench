@@ -1,6 +1,6 @@
 # Agent browser benchmark
 
-Generated 2026-12-03T07:07:40.187Z. Plan: karl-fail (https://karl.fail/) ×100, google-de (https://www.google.de/) ×10, amazon-de (https://www.amazon.de/) ×5.
+Generated 2026-12-03T07:09:05.364Z. Plan: karl-fail (https://karl.fail/) ×100, google-de (https://www.google.de/) ×10, amazon-de (https://www.amazon.de/) ×5.
 
 ## Environment
 

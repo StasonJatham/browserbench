@@ -29,6 +29,108 @@ Equal-weight mean rank across cold total/CPU/peak RSS/startup and warm navigatio
 | 5 | **browserr** | 4.57 | 4.25 | 5.00 |
 | 6 | **chrome** | 5.57 | 6.00 | 5.33 |
 | 7 | **firefox** | 6.57 | 7.00 | 6.67 |
+## Final comparison — karl-fail (medians)
+
+| Browser | OK | Cold start | Cold nav | Cold total | Cold CPU | Cold RSS | Warm nav | Warm CPU | Warm RSS | Rendered |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| chrome | 100/100 | 492 ms | 84 ms | 953 ms | 1940 ms | 673 MB | 66 ms | 600 ms | 659 MB | 100% |
+| firefox | 100/100 | 1274 ms | 239 ms | 2512 ms | 5365 ms | 1036 MB | 70 ms | 870 ms | 1332 MB | 100% |
+| webkit | 100/100 | 454 ms | 129 ms | 842 ms | 470 ms | 123 MB | 82 ms | 40 ms | 123 MB | 100% |
+| moli | 100/100 | 121 ms | 69 ms | 547 ms | 180 ms | 78 MB | 41 ms | 100 ms | 92 MB | 100% |
+| obscura | 100/100 | 113 ms | 87 ms | 507 ms | 70 ms | 49 MB | 45 ms | 70 ms | 78 MB | 100% |
+| oxi | 100/100 | 28 ms | 168 ms | 568 ms | 200 ms | 75 MB | 130 ms | 280 ms | 85 MB | 100% |
+| browserr | 96/100 | 171 ms | 248 ms | 807 ms | 330 ms | 144 MB | 227 ms | 80 ms | 230 MB | 96% |
+| kitesurf | 100/100 | — | — | — | — | — | 235 ms | 540 ms | 707 MB | 100% |
+### Base-stat charts
+
+Charts include only runs that rendered; each point is a median.
+
+**Cold navigation p50 (lower is better)**
+
+```
+chrome    ###############                               84 ms
+firefox   ##########################################    239 ms
+webkit    #######################                       129 ms
+moli      ############                                  69 ms
+obscura   ###############                               87 ms
+oxi       ##############################                168 ms
+browserr  ############################################  248 ms
+```
+
+**Cold total visit p50 (lower is better)**
+
+```
+chrome    #################                             953 ms
+firefox   ############################################  2512 ms
+webkit    ###############                               842 ms
+moli      ##########                                    547 ms
+obscura   #########                                     507 ms
+oxi       ##########                                    568 ms
+browserr  ##############                                807 ms
+```
+
+**Cold CPU time p50 (lower is better)**
+
+```
+chrome    ################                              1940 ms
+firefox   ############################################  5365 ms
+webkit    ####                                          470 ms
+moli      #                                             180 ms
+obscura   #                                             70 ms
+oxi       ##                                            200 ms
+browserr  ###                                           330 ms
+```
+
+**Cold peak RSS p50 (lower is better)**
+
+```
+chrome    #############################                 673 MB
+firefox   ############################################  1036 MB
+webkit    #####                                         123 MB
+moli      ###                                           78 MB
+obscura   ##                                            49 MB
+oxi       ###                                           75 MB
+browserr  ######                                        144 MB
+```
+
+**Warm navigation p50 (lower is better)**
+
+```
+chrome    ############                                  66 ms
+firefox   #############                                 70 ms
+webkit    ###############                               82 ms
+moli      ########                                      41 ms
+obscura   ########                                      45 ms
+oxi       ########################                      130 ms
+browserr  ###########################################   227 ms
+kitesurf  ############################################  235 ms
+```
+
+**Warm CPU time p50 (lower is better)**
+
+```
+chrome    ##############################                600 ms
+firefox   ############################################  870 ms
+webkit    ##                                            40 ms
+moli      #####                                         100 ms
+obscura   ####                                          70 ms
+oxi       ##############                                280 ms
+browserr  ####                                          80 ms
+kitesurf  ###########################                   540 ms
+```
+
+**Warm peak RSS p50 (lower is better)**
+
+```
+chrome    ######################                        659 MB
+firefox   ############################################  1332 MB
+webkit    ####                                          123 MB
+moli      ###                                           92 MB
+obscura   ###                                           78 MB
+oxi       ###                                           85 MB
+browserr  ########                                      230 MB
+kitesurf  #######################                       707 MB
+```
 
 <!-- BENCH:END -->
 
