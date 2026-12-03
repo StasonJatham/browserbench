@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import readline from "node:readline";
 import { BIN } from "../config.mjs";
+import { awaitLiveReady } from "../lib/live-verification.mjs";
 import { summarizeImage } from "../lib/png.mjs";
 import { killTree, round, sleep } from "../lib/util.mjs";
 
@@ -43,7 +44,7 @@ export class OxiSession {
     });
   }
 
-  async visit({ url, shotPath }) {
+  async visit({ url, shotPath, readyCheck }) {
     const out = { events: {} };
     let tab = this.tab;
     this.tab = null;
@@ -61,6 +62,14 @@ export class OxiSession {
     out.navigation_status = nav?.data?.status ?? null;
     out.engine_elapsed_ms = nav?.meta?.elapsed_ms ?? null;
     if (!nav?.ok) out.goto_error = JSON.stringify(nav).slice(0, 300);
+    if (readyCheck && !out.goto_error) {
+      const started = performance.now();
+      out.ready = await awaitLiveReady(async () => {
+        const response = await this.send(`eval ${tab} ${readyCheck.replace(/\s*\n\s*/g, " ")}`);
+        return response?.ok ? JSON.parse(response.data.value) : false;
+      }, 10000);
+      out.events.readiness_ms = round(performance.now() - started);
+    }
     await sleep(this.opts.settle_ms);
 
     const tEval = performance.now();

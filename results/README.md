@@ -16,22 +16,22 @@ One JSON object per visit in `raw/<run>__<browser>__<scenario>.jsonl`. `summary.
 | `cpu.cpu_total_ms` | Cumulative user+system CPU of the process tree (100 ms sampling) |
 | `cpu.peak_rss_kb`, `mem.peak_rss_kb` | Peak sum of RSS over the process tree |
 | `cpu.samples[]` | Optional per-visit process-tree samples. Each has a monotonic offset in ms from the measurement mark, cumulative CPU delta in ms, RSS in KiB, and process count. |
-| `validation` | Fixture version, pass/fail, and individual content, HTTP, completion, and screenshot checks |
+| `validation` | Rule version, pass/fail, and individual content, HTTP, completion, and screenshot checks. Verified live visits include perceptual hash distances where available. |
 | `idle_rss_kb` | RSS before the page load |
 | `page` | Title, status, DOM element/text/image counts, Performance API data, paints |
 | `network.requests[]` | Per-request URL, type, status, headers, size (where exposed) |
 | `screenshot` | Dimensions, bytes, SHA, non-blank check, dHash |
 | `host.before/after` | Load average, free memory, swap |
 
-`summary.json` groups records by `run → browser → scenario` and keeps median/p90/p95/max.
-For live workloads, `render_match_rate` is the fraction that passed the fairness gate: non-blank screenshot plus at least 40% of Chrome's
-DOM and text medians, plus image counts where applicable, for the same target and scenario.
-Equally sized screenshots with hashes must also be within 28 bits of Chrome's modal hash.
-A missing usable Chrome reference produces a null match rate. Charts require at least 80%
-matched visits and use `matched_metrics` from those visits only. `metrics` retains all
-recorded values for diagnostics. On the fixture, the rate represents explicit validation and every planned visit must pass.
+`summary.json` groups records by run, browser, and scenario and keeps distribution statistics.
+
+- `completed_metrics` summarizes finished visits that produced a screenshot. The default live efficiency ranking uses median visit time, mean CPU time, and p95 RSS from these visits, regardless of render validation.
+- `matched_metrics` summarizes only the visits that met the recorded visual checks. Use `--ranking verified` to view this comparison.
+- `metrics` keeps all recorded measurements for diagnostics.
 
 `environment.json` records the schedule and trace paths. Optional `traces/*.zip` files are
 Playwright captures from separate diagnostic visits.
 
 The published dataset keeps the benchmark targets, including the blog URL. Page screenshots stay local. The checked-in raw records omit request correlation IDs, query parameters other than the benchmark iteration tag, URL fragments, and the personal page title. Local captures can include page content and request details. Review them before sharing.
+
+The verified run uses page readiness and a matching viewport image as eligibility gates. See [measured isolated concurrency](CONCURRENCY.md) and [measured Kitesurf shared-server concurrency](CONCURRENCY-KITESURF.md) for the separate warm ramps.

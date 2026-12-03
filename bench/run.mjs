@@ -5,7 +5,7 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { BROWSERS, ROOT, loadPlan, parseCli, resolveOutput } from "./config.mjs";
 import { FIXTURE_VERSION, startFixture } from "./fixture.mjs";
 import { createSession } from "./adapters/index.mjs";
@@ -16,6 +16,7 @@ import { scheduleVisits } from "./lib/schedule.mjs";
 import { captureTraces } from "./lib/traces.mjs";
 import { log } from "./lib/log.mjs";
 import { Progress } from "./lib/progress.mjs";
+import { loadReferences } from "./lib/live-verification.mjs";
 import { runVisit } from "./lib/visit.mjs";
 import { dirSizeKb, getVersion, probeLatency, probeOxiHar, versionFromResults } from "./lib/run-environment.mjs";
 
@@ -24,6 +25,7 @@ const HELP = `Usage: npm run bench -- [options]
 With no options, run the local Chromium, Firefox and WebKit fixture and write REPORT.md.
 
   --live              run the bundled live-site plan
+  --references DIR    require content checks and matching viewport screenshots
   --browsers LIST     comma-separated names from the supported list
   --iterations N      visits per browser and scenario
   --scenarios LIST    cold, warm or cold,warm
@@ -63,6 +65,7 @@ async function runBenchmark(cli, plan) {
     benchDir: join(ROOT, "bench"),
     fixture: Boolean(cli.fixture),
     traceSamples: Boolean(cli.traceSamples),
+    references: cli.references ? loadReferences(resolve(cli.references), plan.runs) : null,
   };
   for (const d of [opts.outDir, join(opts.outDir, "raw"), join(opts.outDir, "logs"), join(opts.outDir, "screenshots")]) mkdirSync(d, { recursive: true });
 
@@ -87,7 +90,9 @@ async function runBenchmark(cli, plan) {
     sha256: createHash("sha256").update(readFileSync(new URL("./fixture.mjs", import.meta.url))).digest("hex"),
   } : { type: "live" };
   env.measurement = {
-    timing: opts.fixture ? "fixture-wall-v1" : "wall-v1",
+    timing: opts.fixture ? "fixture-wall-v2" : "wall-v2",
+    cold_resource_window: "launch-through-shutdown",
+    ...(opts.references ? { visual_verification: "ready-and-image-hash-v1", referenceDigests: Object.fromEntries(Object.entries(opts.references).map(([name, { reference }]) => [name, reference.sha256])) } : {}),
     interval_ms: opts.interval_ms, settle_ms: opts.settle_ms, timeout_ms: opts.timeout_ms,
     process_samples: opts.traceSamples,
     ...(opts.fixture ? { viewport: [1280, 800], dpr: 1, warmup_visits: 1, cache_control: "no-store" } : {}),

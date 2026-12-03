@@ -44,10 +44,10 @@ export class BrowserrSession {
     });
   }
 
-  async visit({ url, shotPath }) {
+  async visit({ url, shotPath, readyCheck }) {
     const out = { events: {} };
     const t = performance.now();
-    const res = await this.send({ url, shot: shotPath || "" });
+    const res = await this.send({ url, shot: shotPath || "", ready_check: readyCheck });
     out.events.total_wall_ms = round(performance.now() - t);
     return merge(out, res);
   }
@@ -66,6 +66,7 @@ function merge(out, parsed) {
   return {
     ...out,
     startup_ms: parsed.startup_ms ?? null,
+    ready: parsed.ready,
     page: parsed.page ?? parsed.metrics?.page ?? null,
     network: parsed.network ?? parsed.metrics?.network ?? null,
     screenshot: parsed.screenshot ?? parsed.metrics?.screenshot ?? null,

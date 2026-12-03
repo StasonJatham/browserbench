@@ -47,26 +47,31 @@ export function readVisits(raw, { allowEmpty = false } = {}) {
   return { groups, rows };
 }
 
-export function summarizeVisits(groups, env, baseline = null) {
+export function summarizeVisits(groups, env, baseline = null, { groups: visualReview = {}, references: referenceReview = {} } = {}) {
   const summary = { generated_at: new Date().toISOString(), environment: env, runs: Object.create(null), groups: Object.create(null) };
   const planned = new Map((env.schedule?.groups ?? []).map((group) => [
     `${group.run}__${group.browser}__${group.scenario}`, group.expected,
   ]));
   const fixture = env.workload?.type === "fixture";
+  const verified = env.measurement?.visual_verification === "ready-and-image-hash-v1";
   const runs = new Map((env.plan ?? []).map((run) => [run.name, run]));
   for (const [key, g] of groups) {
     const flat = g.records;
     const ok = flat.filter((r) => r.ok);
     const metrics = Object.fromEntries(METRICS.map(([m]) => [m, describe(flat.map((r) => r[m]))]));
+    const completed = ok.filter((r) => r.screenshot_bytes > 0 && r.total_ms != null);
+    const completedMetrics = Object.fromEntries(METRICS.map(([m]) => [m, describe(completed.map((r) => r[m]))]));
     const dhashes = flat.map((r) => r.screenshot_dhash).filter(Boolean);
     const modal = mode(dhashes);
     const entry = {
       run: g.run, browser: g.browser, scenario: g.scenario,
-      required_match_rate: fixture ? 1 : 0.8,
+      required_match_rate: fixture ? 1 : verified ? 0.95 : 0.8,
+      ...(visualReview[key] ? { visual_review: visualReview[key] } : {}),
+      ...(referenceReview[g.run] ? { reference_review: referenceReview[g.run] } : {}),
       iterations: g.records.length, planned_iterations: planned.get(key) ?? runs.get(g.run)?.iterations ?? g.records.length, ok: ok.length, success_rate: rate(g.records, (r) => r.ok),
       started_at: g.records[0]?.started_at, finished_at: g.records.at(-1)?.finished_at,
       browser_version: flat.find((r) => r.browser_version)?.browser_version ?? null,
-      metrics,
+      metrics, completed: completed.length, completed_metrics: completedMetrics,
       modal_screenshot_dhash: modal,
       modal_screenshot_dimensions: mode(flat.map((r) => r.screenshot_width && `${r.screenshot_width}x${r.screenshot_height}`).filter(Boolean)),
       render_consistency: dhashes.length ? rate(dhashes, (h) => h === modal) : null,
@@ -92,6 +97,10 @@ export function summarizeVisits(groups, env, baseline = null) {
     if (fixture) {
       const matched = groups.get(key).records.filter((r) => usableCapture(r) && r.validation_ok === true && r.validation_kind === env.workload.version);
       setMatchMetrics(g, matched);
+      continue;
+    }
+    if (verified) {
+      setMatchMetrics(g, groups.get(key).records.filter((r) => r.validation_kind === "live-reference-v1" && r.validation_ok === true));
       continue;
     }
     const referenceKey = `${g.run}__chrome__${g.scenario}`;
@@ -189,7 +198,7 @@ function requestBytes(rec) {
   return lengths.length ? lengths.reduce((a, b) => a + b, 0) : null;
 }
 
-export const eligible = (group) => group != null && group.render_match_rate >= (group.required_match_rate ?? 0.8) && group.iterations === (group.planned_iterations ?? group.iterations);
+export const eligible = (group) => group != null && group.visual_review?.status !== "failed" && group.reference_review?.status !== "failed" && group.render_match_rate >= (group.required_match_rate ?? 0.8) && group.iterations === (group.planned_iterations ?? group.iterations);
 
 function addBaseline(summary, baseline) {
   summary.comparison = {};

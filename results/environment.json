@@ -5,12 +5,2803 @@
   "chip": "Apple M4",
   "cores": 10,
   "total_mem_gb": 16,
-  "node": "v26.13.1",
-  "date": "2026-12-03T06:18:35.355Z",
+  "node": "v26.14.0",
+  "date": "2026-12-03T10:35:30.997Z",
+  "power": "Now drawing from 'AC Power' |  -InternalBattery-0 (id=23199843)\t80%; AC attached; not charging present: true",
+  "low_power_mode": "0",
+  "workload": {
+    "type": "live"
+  },
+  "measurement": {
+    "timing": "wall-v2",
+    "cold_resource_window": "launch-through-shutdown",
+    "visual_verification": "ready-and-image-hash-v1",
+    "referenceDigests": {
+      "karl-fail": "fa3c4be6d57a4add025bf8c5bb2640367839fa9d731c5a81c94c5346f73ede1a",
+      "google-de": "fe2432d46d8012efd5f12cc2461389feddedd864ab9f2c415fe0172fb5c761c8",
+      "deutsche-rentenversicherung": "0ecf79c76466fdeffe6d02bb1ea5f80a81bc186c753c02379f946896ebc36aac",
+      "rockstar-vi": "a1da4b6e1e8f684fe49a3eb9468254ff08bb5fcbf9777f048e47dd0e67d34317"
+    },
+    "interval_ms": 100,
+    "settle_ms": 200,
+    "timeout_ms": 30000,
+    "process_samples": false
+  },
+  "schedule": {
+    "seed": "verified-2026-12-03",
+    "order": "rotating-rounds",
+    "rounds": 5,
+    "groups": [
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "cold",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "warm",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "cold",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "warm",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "cold",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "warm",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "cold",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "warm",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "cold",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "warm",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "cold",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "warm",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "cold",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "warm",
+        "expected": 100
+      },
+      {
+        "run": "karl-fail",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "expected": 100
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "google-de",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "cold",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "warm",
+        "expected": 25
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "expected": 25
+      }
+    ],
+    "blocks": [
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 1,
+        "count": 20,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 1,
+        "count": 5,
+        "round": 1
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 21,
+        "count": 20,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 6,
+        "count": 5,
+        "round": 2
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 11,
+        "count": 5,
+        "round": 3
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 41,
+        "count": 20,
+        "round": 3
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 16,
+        "count": 5,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 61,
+        "count": 20,
+        "round": 4
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "oxi",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "moli",
+        "scenario": "cold",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "obscura",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "webkit",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "browserr",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "browserr",
+        "scenario": "warm",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "chrome",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "deutsche-rentenversicherung",
+        "browser": "moli",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "obscura",
+        "scenario": "cold",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "kitesurf",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "google-de",
+        "browser": "firefox",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "webkit",
+        "scenario": "cold",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "karl-fail",
+        "browser": "firefox",
+        "scenario": "cold",
+        "first": 81,
+        "count": 20,
+        "round": 5
+      },
+      {
+        "run": "rockstar-vi",
+        "browser": "oxi",
+        "scenario": "warm",
+        "first": 21,
+        "count": 5,
+        "round": 5
+      }
+    ]
+  },
+  "status": "complete",
   "target": [
     "https://karl.fail/",
     "https://www.google.de/",
-    "https://www.amazon.de/"
+    "https://www.deutsche-rentenversicherung.de/",
+    "https://www.rockstargames.com/VI"
   ],
   "plan": [
     {
@@ -20,24 +2811,73 @@
       "scenarios": [
         "cold",
         "warm"
+      ],
+      "browsers": [
+        "chrome",
+        "firefox",
+        "webkit",
+        "moli",
+        "obscura",
+        "oxi",
+        "browserr",
+        "kitesurf"
       ]
     },
     {
       "name": "google-de",
       "url": "https://www.google.de/",
-      "iterations": 10,
+      "iterations": 25,
       "scenarios": [
         "cold",
         "warm"
+      ],
+      "browsers": [
+        "chrome",
+        "firefox",
+        "webkit",
+        "moli",
+        "obscura",
+        "oxi",
+        "browserr",
+        "kitesurf"
       ]
     },
     {
-      "name": "amazon-de",
-      "url": "https://www.amazon.de/",
-      "iterations": 5,
+      "name": "deutsche-rentenversicherung",
+      "url": "https://www.deutsche-rentenversicherung.de/",
+      "iterations": 25,
       "scenarios": [
         "cold",
         "warm"
+      ],
+      "browsers": [
+        "chrome",
+        "firefox",
+        "webkit",
+        "moli",
+        "obscura",
+        "oxi",
+        "browserr",
+        "kitesurf"
+      ]
+    },
+    {
+      "name": "rockstar-vi",
+      "url": "https://www.rockstargames.com/VI",
+      "iterations": 25,
+      "scenarios": [
+        "cold",
+        "warm"
+      ],
+      "browsers": [
+        "chrome",
+        "firefox",
+        "webkit",
+        "moli",
+        "obscura",
+        "oxi",
+        "browserr",
+        "kitesurf"
       ]
     }
   ],
@@ -56,38 +2896,38 @@
     "obscura": 144936,
     "oxi": 234648,
     "browserr": 98924,
-    "kitesurf": 650160
+    "kitesurf": 854864
   },
   "playwright": "1.65.2",
-  "command": "node bench/run.mjs --plan bench/plan.json",
+  "command": "node bench/run.mjs --live --seed verified-2026-12-03 --references <reference-dir> --out <output>",
   "latency_probe": {
     "before": {
       "samples_ms": [
-        111.4,
-        43,
-        24.2,
-        29,
-        49.3
+        95.2,
+        55.2,
+        52.6,
+        51.9,
+        47.3
       ],
-      "p50_ms": 43,
-      "min_ms": 24.2,
-      "max_ms": 111.4
+      "p50_ms": 52.6,
+      "min_ms": 47.3,
+      "max_ms": 95.2
     },
     "after": {
       "samples_ms": [
-        435.7,
-        32.8,
-        30,
-        26,
-        25.1
+        84.3,
+        31.6,
+        23.4,
+        26.6,
+        54.1
       ],
-      "p50_ms": 30,
-      "min_ms": 25.1,
-      "max_ms": 435.7
+      "p50_ms": 31.6,
+      "min_ms": 23.4,
+      "max_ms": 84.3
     }
   },
   "oxi_har_probe": {
-    "wall_ms": 490,
+    "wall_ms": 158,
     "exit_code": 0,
     "har": {
       "requests": 1,
@@ -96,6 +2936,6 @@
         "200": 1
       }
     },
-    "stderr": ""
+    "stderr": "12-03T14:10:11.493514Z  WARN oxibrowser_core::js::runtime: page script threw; continuing error=type: cannot convert 'null' or 'undefined' to object stack=    at n (about:page#inline-script-1:1:348)\n    at r (about:page#inline-script-1:1:435)\n    at <main> (about:page#inline-script-1:1:717) src=None\n"
   }
 }

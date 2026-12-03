@@ -6,6 +6,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { startFixture } from "./fixture.mjs";
+import { PNG } from "pngjs";
+import { imageHash, hashDistance } from "./lib/image-hash.mjs";
+import { efficiencyRanking } from "./lib/efficiency.mjs";
+import { estimateCapacity } from "./lib/capacity.mjs";
 import { scheduleVisits } from "./lib/schedule.mjs";
 import { loadPlan, parseCli } from "./config.mjs";
 import { killTree } from "./lib/util.mjs";
@@ -106,7 +110,8 @@ test("comparison excludes failed attempts and requires same-scenario Chrome data
     await writeFile(join(dir, "environment.json"), "{}");
     const record = {
       ok: true, page: { elements: 40, text_chars: 100 },
-      screenshot: { screenshot_nonblank: true },
+      screenshot: { screenshot_nonblank: true, screenshot_bytes: 100 },
+      total_ms: 100,
       events: { goto_ms: 100 },
     };
     for (const [group, records] of [
@@ -117,7 +122,7 @@ test("comparison excludes failed attempts and requires same-scenario Chrome data
       await writeFile(join(raw, `fixture__${group}.jsonl`), records.map((r) => JSON.stringify(r)).join("\n"));
     }
     const before = await readFile(join(ROOT, "README.md"), "utf8");
-    const result = await run(NODE, ["bench/report.mjs", "--out", dir]);
+    const result = await run(NODE, ["bench/report.mjs", "--out", dir, "--ranking", "verified"]);
     assert.equal(result.code, 0, result.stderr);
     const { groups } = JSON.parse(await readFile(join(dir, "summary.json"), "utf8"));
     const cold = groups.fixture__firefox__cold;
@@ -125,6 +130,34 @@ test("comparison excludes failed attempts and requires same-scenario Chrome data
     assert.equal(cold.matched_metrics.navigation_ms.p95, 100);
     assert.equal(cold.matched_metrics.navigation_ms.n, 4);
     assert.equal(groups.fixture__firefox__warm.render_match_rate, null);
+    await writeFile(join(dir, "environment.json"), JSON.stringify({
+      measurement: { visual_verification: "ready-and-image-hash-v1" },
+    }));
+    await writeFile(join(raw, "fixture__firefox__cold.jsonl"), [
+      { ...record, validation: { kind: "live-reference-v1", ok: true } },
+      { ...record, validation: { kind: "live-reference-v1", ok: false } },
+      record,
+    ].map((row) => JSON.stringify(row)).join("\n"));
+    const verified = await run(NODE, ["bench/report.mjs", "--out", dir, "--ranking", "verified"]);
+    assert.equal(verified.code, 0, verified.stderr);
+    const verifiedSummary = JSON.parse(await readFile(join(dir, "summary.json"), "utf8"));
+    const verifiedGroup = verifiedSummary.groups.fixture__firefox__cold;
+    assert.equal(verifiedGroup.render_matches, 1);
+    assert.equal(verifiedGroup.required_match_rate, 0.95);
+    const efficiency = await run(NODE, ["bench/report.mjs", "--out", dir]);
+    assert.equal(efficiency.code, 0, efficiency.stderr);
+    const performance = JSON.parse(await readFile(join(dir, "summary.json"), "utf8"));
+    assert.equal(performance.groups.fixture__firefox__cold.completed, 3);
+    assert.equal(performance.groups.fixture__firefox__cold.render_matches, 1);
+    await writeFile(join(dir, "environment.json"), "{}");
+    await writeFile(join(dir, "visual-review.json"), JSON.stringify({
+      references: { fixture: { status: "failed", detail: "Loading screen" } },
+    }));
+    const rejected = await run(NODE, ["bench/report.mjs", "--out", dir, "--ranking", "verified"]);
+    assert.equal(rejected.code, 0, rejected.stderr);
+    const rejectedReport = await readFile(join(dir, "REPORT.md"), "utf8");
+    assert.match(rejectedReport, /Reference rejected/);
+    assert.doesNotMatch(rejectedReport, /Navigation p50\*\*/);
     assert.equal(await readFile(join(ROOT, "README.md"), "utf8"), before);
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -177,4 +210,63 @@ test("fixture mode records validation, sample traces and a separate Playwright t
   } finally {
     await rm(out, { recursive: true, force: true });
   }
+});
+
+test("session estimates use the tighter resource limit and exclude failed visual reviews", () => {
+  const stat = { n: 25 };
+  const group = {
+    browser: "webkit", scenario: "warm", modal_screenshot_dimensions: "1280x800",
+    render_match_rate: 1, render_matches: 25, iterations: 25, planned_iterations: 25,
+    matched_metrics: {
+      peak_rss_mb: { ...stat, p95: 100 },
+      cpu_ms: { ...stat, mean: 50 },
+      total_ms: { ...stat, mean: 500 },
+    },
+  };
+  const budget = { memoryMiB: 12000, cores: 8 };
+  const estimate = estimateCapacity(group, budget);
+  assert.equal(estimate.memory, 120);
+  assert.equal(estimate.processing, 80);
+  assert.equal(estimate.sessions, 80);
+  assert.equal(estimate.visitsPerSecond, 160);
+  assert.equal(estimateCapacity({ ...group, visual_review: { status: "failed" } }, budget), null);
+});
+
+test("image hashes distinguish a missing critical region from an identical frame", () => {
+  const shape = { width: 1280, height: 800 };
+  const rgba = Buffer.alloc(shape.width * shape.height * 4, 255);
+  const region = { x: 640, y: 400, width: 160, height: 80 };
+  const clean = imageHash(PNG.sync.write({ ...shape, data: rgba }), region);
+  for (let y = region.y; y < region.y + region.height; y++) {
+    rgba.fill(0, (y * shape.width + region.x) * 4, (y * shape.width + region.x + region.width) * 4);
+  }
+  const changed = imageHash(PNG.sync.write({ ...shape, data: rgba }), region);
+  assert.notEqual(changed.sha256, clean.sha256);
+  assert.equal(hashDistance(clean.region, clean.region), 0);
+  assert.equal(hashDistance(clean.region, changed.region), 100);
+  assert.ok(hashDistance(clean.whole, changed.whole) < 2);
+});
+
+test("efficiency ranks completed output and requires all planned modes for the overall score", () => {
+  const entry = (browser, scenario, wall, cpu, rss) => ({
+    run: "page", browser, scenario, iterations: 3, planned_iterations: 3, completed: 3, render_matches: 0,
+    completed_metrics: {
+      total_ms: { n: 3, p50: wall },
+      cpu_ms: { n: 3, mean: cpu },
+      peak_rss_mb: { n: 3, p95: rss },
+    },
+  });
+  const result = efficiencyRanking({
+    environment: { plan: [{ name: "page", scenarios: ["cold", "warm"] }] },
+    runs: { page: {} },
+    groups: [
+      entry("chrome", "cold", 100, 100, 100), entry("chrome", "warm", 100, 100, 100),
+      entry("webkit", "cold", 200, 25, 50), entry("webkit", "warm", 200, 25, 50),
+      entry("kitesurf", "warm", 50, 50, 50),
+    ],
+  });
+  assert.equal(result.overall[0].browser, "webkit");
+  assert.ok(Math.abs(result.overall[0].score - Math.cbrt(0.25)) < 1e-10);
+  assert.ok(result.warm.some(({ browser }) => browser === "kitesurf"));
+  assert.ok(!result.overall.some(({ browser }) => browser === "kitesurf"));
 });

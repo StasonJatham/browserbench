@@ -1,0 +1,239 @@
+{
+  "phases": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "visitsPerSession": 4,
+  "p95LimitMs": 1500,
+  "passFloor": 0.95,
+  "availableMiB": 12288,
+  "trials": [
+    {
+      "browser": "kitesurf",
+      "concurrency": 1,
+      "records": [
+        {
+          "elapsedMs": 883.8926670000001,
+          "ok": true
+        },
+        {
+          "elapsedMs": 796.6859159999999,
+          "ok": true
+        },
+        {
+          "elapsedMs": 796.9807919999994,
+          "ok": true
+        },
+        {
+          "elapsedMs": 826.2549159999999,
+          "ok": true
+        }
+      ],
+      "pass": true,
+      "ok": 4,
+      "p95": 875.25,
+      "rate": 1,
+      "wallMs": 3506.875041,
+      "successfulVisitsPerSecond": 1.1406166325388611,
+      "rssMiB": 1514.515625,
+      "cpuCores": 0.9666725960766848,
+      "hostBefore": {
+        "ts": "2026-12-03T14:15:01.626Z",
+        "loadavg": [
+          25.03,
+          14.65,
+          8.04
+        ],
+        "free_mem_mb": 4117,
+        "swap": "total = 7168.00M  used = 6257.00M  free = 911.00M  (encrypted)",
+        "thermal": null
+      },
+      "hostAfter": {
+        "ts": "2026-12-03T14:15:07.393Z",
+        "loadavg": [
+          23.26,
+          14.45,
+          8.01
+        ],
+        "free_mem_mb": 4239,
+        "swap": "total = 7168.00M  used = 6249.00M  free = 919.00M  (encrypted)",
+        "thermal": null
+      },
+      "reason": null
+    },
+    {
+      "browser": "kitesurf",
+      "concurrency": 2,
+      "records": [
+        {
+          "elapsedMs": 951.323042,
+          "ok": true
+        },
+        {
+          "elapsedMs": 1006.7236249999987,
+          "ok": true
+        },
+        {
+          "elapsedMs": 812.6653330000008,
+          "ok": true
+        },
+        {
+          "elapsedMs": 989.8268329999992,
+          "ok": true
+        },
+        {
+          "elapsedMs": 832.847749999999,
+          "ok": true
+        },
+        {
+          "elapsedMs": 1066.4436249999999,
+          "ok": true
+        },
+        {
+          "elapsedMs": 885.8040000000001,
+          "ok": true
+        },
+        {
+          "elapsedMs": 742.6279579999991,
+          "ok": true
+        }
+      ],
+      "pass": true,
+      "ok": 8,
+      "p95": 1045.54,
+      "rate": 1,
+      "wallMs": 3927.630792,
+      "successfulVisitsPerSecond": 2.036851329380249,
+      "rssMiB": 1592.171875,
+      "cpuCores": 0.998057151396322,
+      "hostBefore": {
+        "ts": "2026-12-03T14:15:07.908Z",
+        "loadavg": [
+          23.26,
+          14.45,
+          8.01
+        ],
+        "free_mem_mb": 4489,
+        "swap": "total = 7168.00M  used = 6241.00M  free = 927.00M  (encrypted)",
+        "thermal": null
+      },
+      "hostAfter": {
+        "ts": "2026-12-03T14:15:13.521Z",
+        "loadavg": [
+          22.44,
+          14.43,
+          8.04
+        ],
+        "free_mem_mb": 5147,
+        "swap": "total = 7168.00M  used = 6233.00M  free = 935.00M  (encrypted)",
+        "thermal": null
+      },
+      "reason": null
+    },
+    {
+      "browser": "kitesurf",
+      "concurrency": 4,
+      "records": [
+        {
+          "elapsedMs": 1933.6365829999995,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2004.7465409999986,
+          "ok": true
+        },
+        {
+          "elapsedMs": 3451.2870829999993,
+          "ok": true
+        },
+        {
+          "elapsedMs": 3709.4766660000023,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2826.5091250000005,
+          "ok": true
+        },
+        {
+          "elapsedMs": 3338.6901249999974,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2061.891208000001,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2410.462041999999,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2559.4792500000003,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2208.446749999999,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2733.313291999999,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2611.579167,
+          "ok": true
+        },
+        {
+          "elapsedMs": 1894.2075829999994,
+          "ok": true
+        },
+        {
+          "elapsedMs": 2173.608082999999,
+          "ok": true
+        },
+        {
+          "elapsedMs": 1231.8067919999994,
+          "ok": true
+        },
+        {
+          "elapsedMs": 1391.9449160000004,
+          "ok": true
+        }
+      ],
+      "pass": false,
+      "ok": 16,
+      "p95": 3515.83,
+      "rate": 1,
+      "wallMs": 10247.829542,
+      "successfulVisitsPerSecond": 1.561306219470683,
+      "rssMiB": 1686.8125,
+      "cpuCores": 1.1134064977600309,
+      "hostBefore": {
+        "ts": "2026-12-03T14:15:14.030Z",
+        "loadavg": [
+          22.44,
+          14.43,
+          8.04
+        ],
+        "free_mem_mb": 5148,
+        "swap": "total = 7168.00M  used = 6233.00M  free = 935.00M  (encrypted)",
+        "thermal": null
+      },
+      "hostAfter": {
+        "ts": "2026-12-03T14:15:26.222Z",
+        "loadavg": [
+          18.37,
+          13.92,
+          7.97
+        ],
+        "free_mem_mb": 4384,
+        "swap": "total = 7168.00M  used = 6153.00M  free = 1015.00M  (encrypted)",
+        "thermal": null
+      },
+      "reason": null
+    }
+  ]
+}

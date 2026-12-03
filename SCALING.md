@@ -1,34 +1,47 @@
-# Capacity estimates for 1,000 isolated sessions
+# Parallel-session capacity estimates
 
-Input workload **karl-fail**. Each session owns a browser process and performs one visit. The model assumes 14 GiB available for browser RSS on a 16 GiB host and 10 perfectly utilized cores. It uses qualified-visit medians from completed groups with at least 80% live render matching.
+These estimates model isolated warm browser processes taking back-to-back visits at their measured serial pace. The budget reserves 4 GiB and 20% of host CPU for headroom, leaving **12 GiB and 8 CPU cores** on this host.
 
-## Cold · fresh processes
+Measured results on karl.fail: [isolated processes](results/CONCURRENCY.md) · [Kitesurf shared server](results/CONCURRENCY-KITESURF.md)
 
-| Browser | Peak RSS (MiB/session) | RSS for 1,000 (GiB) | Sessions in 14 GiB | CPU for 1,000 (s) | Ideal CPU wall (s) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| chrome | 673.0 | 657.2 | 21 | 1940.0 | 194.0 |
-| firefox | 1036.0 | 1011.7 | 13 | 5365.0 | 536.5 |
-| webkit | 122.7 | 119.8 | 116 | 470.0 | 47.0 |
-| moli | 77.7 | 75.8 | 184 | 180.0 | 18.0 |
-| obscura | 48.8 | 47.7 | 293 | 70.0 | 7.0 |
-| oxi | 75.2 | 73.4 | 190 | 200.0 | 20.0 |
-| browserr | 143.9 | 140.6 | 99 | 340.0 | 34.0 |
+## karl-fail
 
-## Warm · existing processes
+| Browser | Visual evidence | Estimated sessions | RAM limit | CPU limit | p95 RSS (MiB) | Mean CPU (ms/visit) | Modeled visits/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| webkit | Heuristic only | 96 | 96 | 130 | 128.0 | 34.0 | 173.2 |
+| obscura | Heuristic only | 55 | 157 | 55 | 77.9 | 54.3 | 145.9 |
+| browserr | Heuristic only | 43 | 43 | 76 | 279.6 | 73.2 | 61.6 |
+| chrome | Heuristic only | 9 | 17 | 9 | 693.1 | 378.3 | 20.2 |
+| firefox | Heuristic only | 8 | 9 | 8 | 1244.4 | 505.6 | 14.6 |
 
-| Browser | Peak RSS (MiB/session) | RSS for 1,000 (GiB) | Sessions in 14 GiB | CPU for 1,000 (s) | Ideal CPU wall (s) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| chrome | 658.8 | 643.4 | 21 | 600.0 | 60.0 |
-| firefox | 1331.7 | 1300.5 | 10 | 870.0 | 87.0 |
-| webkit | 122.5 | 119.6 | 117 | 40.0 | 4.0 |
-| moli | 92.0 | 89.8 | 155 | 100.0 | 10.0 |
-| obscura | 77.8 | 76.0 | 184 | 70.0 | 7.0 |
-| oxi | 84.5 | 82.6 | 169 | 280.0 | 28.0 |
-| browserr | 230.3 | 224.9 | 62 | 80.0 | 8.0 |
+## google-de
 
-## How to interpret the estimates
+| Browser | Visual evidence | Estimated sessions | RAM limit | CPU limit | p95 RSS (MiB) | Mean CPU (ms/visit) | Modeled visits/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| webkit | Heuristic only | 92 | 92 | 109 | 133.1 | 62.4 | 108.0 |
+| browserr | Heuristic only | 19 | 26 | 19 | 469.7 | 439.2 | 17.9 |
+| obscura | Heuristic only | 11 | 88 | 11 | 138.4 | 620.8 | 12.6 |
+| chrome | Heuristic only | 8 | 16 | 8 | 745.4 | 662.0 | 11.6 |
+| firefox | Heuristic only | 6 | 9 | 6 | 1259.9 | 1032.0 | 6.9 |
 
-- RSS sums resident pages across the sampled process tree. Shared pages can be counted more than once, and sampling can miss brief peaks.
-- Sampled CPU can miss startup and short-lived helpers. CPU wall is an idealized calculation that excludes network, scheduling, and startup contention.
-- One local Kitesurf Workers server has a different deployment model and is omitted from the isolated-process estimates.
-- Actual concurrency requires a load test with the intended session lifetime, cache state, worker count, and memory pressure.
+## deutsche-rentenversicherung
+
+| Browser | Visual evidence | Estimated sessions | RAM limit | CPU limit | p95 RSS (MiB) | Mean CPU (ms/visit) | Modeled visits/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| webkit | Heuristic only | 90 | 90 | 120 | 135.4 | 58.8 | 101.4 |
+| chrome | Heuristic only | 8 | 16 | 8 | 764.8 | 671.2 | 10.8 |
+| firefox | Heuristic only | 6 | 9 | 6 | 1251.3 | 868.4 | 8.9 |
+
+## rockstar-vi
+
+| Browser | Visual evidence | Estimated sessions | RAM limit | CPU limit | p95 RSS (MiB) | Mean CPU (ms/visit) | Modeled visits/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| chrome | Heuristic only | 6 | 6 | 7 | 2044.0 | 7799.6 | 0.8 |
+
+## Calculation and limits
+
+- **RAM limit** = available MiB ÷ p95 peak RSS per visit. **CPU limit** = available cores × mean visit time ÷ mean CPU time per visit. Estimated sessions use the lower limit, rounded down.
+- **Visits/s** divides estimated sessions by mean seconds per visit. It assumes independent jobs and sustained single-session timing. The measured benchmark was serial.
+- Warm comparisons use 1280×800 captures and complete resource samples. Kitesurf uses a shared server. OxiBrowser cohorts with different capture dimensions have different screenshot workloads.
+- Measurements come from groups that passed the render heuristic and had no documented visual failure. “Samples passed” means a manual review of saved frames. “Heuristic only” can include incomplete visual renders.
+- Sampled RSS can miss spikes and counts shared resident pages per process. CPU sampling can miss brief helpers. Network bottlenecks, memory pressure under load, and shared-browser concurrency require separate measurement.

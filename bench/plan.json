@@ -6,7 +6,8 @@
   },
   "runs": [
     { "name": "karl-fail", "url": "https://karl.fail/", "iterations": 100 },
-    { "name": "google-de", "url": "https://www.google.de/", "iterations": 10 },
-    { "name": "amazon-de", "url": "https://www.amazon.de/", "iterations": 5 }
+    { "name": "google-de", "url": "https://www.google.de/", "iterations": 25 },
+    { "name": "deutsche-rentenversicherung", "url": "https://www.deutsche-rentenversicherung.de/", "iterations": 25 },
+    { "name": "rockstar-vi", "url": "https://www.rockstargames.com/VI", "iterations": 25 }
   ]
 }

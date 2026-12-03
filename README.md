@@ -2,6 +2,140 @@
 
 Run the same browser workload on your Mac and compare navigation, visit time, CPU, peak RSS, and rendering. Start with the bundled local fixture for repeatable measurements. Use the live-site plan to see how each adapter behaves on public pages.
 
+[Capacity model](SCALING.md) · [Results](#benchmark-results) · [Quickstart](#quickstart) · [Methodology](#methodology) · [Full report](results/REPORT.md)
+
+<!-- BENCH:START -->
+
+## Speed and efficiency leader: WebKit
+
+**0.259× Google Chrome’s combined cost** across 8 workload-and-mode pairs. Relative cost was 1.18× for visit time, 0.10× for CPU, and 0.14× for peak RSS. **Google Chrome** led on visit time alone.
+
+Lower is better. The score is a geometric mean of equally weighted median visit time, mean CPU per visit, and p95 peak RSS, each normalized to Google Chrome on the same page and mode. Each page carries equal weight. Overall ranks require complete metrics for all pages in both modes.
+
+The ranking uses completed captures even when their visual check failed. It measures the cost of the observed work, including any timed readiness wait. Screenshot contents and adapter workloads can differ.
+
+| Browser | Overall score | Cold rank | Warm rank | Time vs control | CPU vs control | RSS vs control |
+| :-- | --: | --: | --: | --: | --: | --: |
+| WebKit | 0.259× | #1 · 0.302× | #1 · 0.221× | 1.18× | 0.10× | 0.14× |
+| Obscura | 0.471× | #2 · 0.429× | #2 · 0.518× | 1.36× | 0.50× | 0.15× |
+| Browserr | 0.652× | #3 · 0.562× | #3 · 0.756× | 1.40× | 0.43× | 0.46× |
+| Moli | 0.767× | #4 · 0.717× | #4 · 0.819× | 5.68× | 0.41× | 0.19× |
+| OxiBrowser | 0.985× | #5 · 0.762× | #7 · 1.273× | 8.38× | 0.55× | 0.21× |
+| Google Chrome | 1.000× | #6 · 1.000× | #5 · 1.000× | 1.00× | 1.00× | 1.00× |
+| Firefox | 1.271× | #7 · 1.489× | #6 · 1.085× | 1.29× | 1.21× | 1.32× |
+| Kitesurf | — | — | #8 · 1.456× | — | — | — |
+
+```text
+  Browser   0                    1.27  Score ×  n
+            +------+-----+-----+-----+
+> webkit    |#####...................|    0.26  8
+  obscura   |#########...............|    0.47  8
+  browserr  |############............|    0.65  8
+  moli      |##############..........|    0.77  8
+  oxi       |###################.....|    0.98  8
+  chrome    |###################.....|       1  8
+  firefox   |########################|    1.27  8
+```
+
+Shorter bars indicate lower combined cost. `n` is the number of workload-and-mode pairs.
+
+## Measured parallel throughput: Obscura
+
+At 8 warm `karl.fail` sessions, the highest level measured for every isolated browser in the ramp, Obscura led at **12.2 visits/s**. The highest rate at any tested level was **13.9 visits/s** for Browserr at 32 sessions (p95 3845 ms).
+
+| Browser | Recorded visits/s | p95 (ms) | CPU/visit (ms) | Peak RSS (MiB) |
+| :-- | --: | --: | --: | --: |
+| obscura | 12.2 | 720.7 | 88.8 | 572.0 |
+| browserr | 9.3 | 927.0 | 102.2 | 1245.7 |
+| webkit | 6.3 | 1558.8 | 48.1 | 1020.2 |
+| chrome | 4.7 | 2067.6 | 779.4 | 5172.6 |
+| firefox | 3.4 | 2983.5 | 1436.6 | 7464.4 |
+
+These rates use the visits counted by the original ramp. Its stop rules limited which higher levels were tested. [Recorded isolated ramp](results/CONCURRENCY.md) · [Kitesurf shared-server results](results/CONCURRENCY-KITESURF.md).
+
+## Benchmark results
+
+2,625 measured visits on Apple M4. 2,623 visits returned a screenshot and contributed to the performance view. Each cell shows the lowest median among compared browsers for that page and scenario. **Visit total** is the headline speed metric. Navigation measures only the load phase.
+
+| Workload | Mode | Compared | Visit total | Navigation | CPU time | Peak RSS |
+| :-- | :-- | --: | :-- | :-- | :-- | :-- |
+| karl.fail | Cold | 7/7 | **obscura** · 515 ms | **chrome** · 71 ms | **obscura** · 100 ms | **obscura** · 66 MiB |
+| karl.fail | Warm | 8/8 | **obscura** · 337 ms | **moli** · 37 ms | **webkit** · 25 ms | **obscura** · 74 MiB |
+| google.de | Cold | 7/7 | **chrome** · 1212 ms | **chrome** · 355 ms | **webkit** · 260 ms | **obscura** · 128 MiB |
+| google.de | Warm | 8/8 | **chrome** · 591 ms | **chrome** · 261 ms | **webkit** · 50 ms | **webkit** · 130 MiB |
+| deutsche-rentenversicherung.de | Cold | 7/7 | **webkit** · 1137 ms | **chrome** · 267 ms | **webkit** · 240 ms | **webkit** · 133 MiB |
+| deutsche-rentenversicherung.de | Warm | 8/8 | **firefox** · 567 ms | **chrome** · 98 ms | **webkit** · 40 ms | **webkit** · 130 MiB |
+| rockstargames.com/VI | Cold | 7/7 | **obscura** · 5894 ms | **chrome** · 200 ms | **webkit** · 700 ms | **webkit** · 132 MiB |
+| rockstargames.com/VI | Warm | 8/8 | **chrome** · 7649 ms | **obscura** · 16 ms | **obscura** · 40 ms | **webkit** · 133 MiB |
+
+The performance view includes completed captures regardless of visual verification. A dash means fewer than two comparable measurements.
+
+### karl.fail · browser comparison
+
+Shorter bars are better. `>` marks the lowest median, and `n` is the sample count. Each panel starts at zero and uses its own scale.
+
+**Cold · Visit total**
+
+```text
+  Browser   0                10659.65    p50 ms    n  vs chrome
+            +------+-----+-----+-----+
+> obscura   |#.......................|   515.05  100  0.56x
+  chrome    |##......................|    923.5  100  1.00x
+  webkit    |##......................|    932.7  100  1.01x
+  browserr  |##......................|    992.7   99  1.07x
+  firefox   |###.....................|   1538.1  100  1.67x
+  oxi       |########################|  10631.6  100  11.51x
+  moli      |########################| 10659.65  100  11.54x
+```
+
+**Cold · Peak RSS**
+
+```text
+  Browser   0                  1041.3  p50 MiB    n  vs chrome
+            +------+-----+-----+-----+
+> obscura   |##......................|    66.1  100  0.10x
+  oxi       |##......................|    74.3  100  0.11x
+  moli      |##......................|    85.3  100  0.13x
+  webkit    |###.....................|   123.9  100  0.18x
+  browserr  |###.....................|   145.1   99  0.22x
+  chrome    |###############.........|   670.7  100  1.00x
+  firefox   |########################|  1041.3  100  1.55x
+```
+
+**Warm · Visit total**
+
+```text
+  Browser   0                 10489.9    p50 ms    n  vs chrome
+            +------+-----+-----+-----+
+> obscura   |#.......................|   336.95  100  0.82x
+  chrome    |#.......................|   411.05  100  1.00x
+  firefox   |#.......................|    450.7  100  1.10x
+  webkit    |#.......................|    471.1  100  1.15x
+  kitesurf  |#.......................|      647  100  1.57x
+  browserr  |##......................|   699.35  100  1.70x
+  moli      |########################| 10475.55  100  25.48x
+  oxi       |########################|  10489.9  100  25.52x
+```
+
+**Warm · Peak RSS**
+
+```text
+  Browser   0                  1155.3  p50 MiB    n  vs chrome
+            +------+-----+-----+-----+
+> obscura   |##......................|   74.45  100  0.11x
+  oxi       |##......................|   76.85  100  0.11x
+  moli      |##......................|   86.45  100  0.13x
+  webkit    |###.....................|   122.4  100  0.18x
+  browserr  |####....................|  214.95  100  0.31x
+  kitesurf  |#############...........|     638  100  0.93x
+  chrome    |##############..........|  683.75  100  1.00x
+  firefox   |########################|  1155.3  100  1.69x
+```
+
+<!-- BENCH:END -->
+
+The live plan schedules 100 visits per browser and supported mode on karl.fail and 25 on each of three other sites. Kitesurf runs warm only.
+
 ## Quickstart
 
 Requires macOS and Node.js 26 or later. [`.nvmrc`](.nvmrc) pins Node.js **26.14.0** for reproducible runs. If you use nvm, run `nvm install` and `nvm use` from the repository root.
@@ -15,23 +149,7 @@ Setup installs the Chromium, Firefox, and WebKit builds selected by the Playwrig
 
 Use a fresh output directory per run. The runner protects existing datasets. For repeat runs, pass a fresh directory with `npm run bench -- --out results-repeat`.
 
-## Live progress and diagnostics
-
-A foreground terminal shows the current browser and round, a live progress bar, ETA, and per-visit timings and resource measurements. Persistent log lines use UTC timestamps, a level, an event name, and named fields. Strings are JSON-quoted, and unavailable values are `null`. Redirected and detached runs stay ANSI-free. The main events are `run_started`, `block_started`, `visit_finished`, `progress`, `run_finished`, and `report_written`.
-
-```sh
-npm run bench:start -- --seed workstation-1 --trace --trace-samples --out results-trace
-npm run bench:status -- --out results-trace
-tail -f results-trace/run.log
-```
-
-Use `npm run bench:stop -- --out results-trace` to stop a detached run. Completed raw visits remain available for reporting.
-
-- `--trace-samples` retains timestamped process-tree CPU and RSS points under `cpu.samples` in the measured JSONL.
-- `--trace` runs one additional fresh-session diagnostic per workload and supported Playwright browser after measurement. Open a trace with `npx playwright show-trace results-trace/traces/fixture__chromium.zip`. These visits do not enter benchmark aggregates. Trace ZIPs can contain DOM snapshots, screenshots and request data.
-- `environment.json` records the workload checksum, settings, seed, exact visit blocks, host, browser versions, and diagnostic paths. The [data dictionary](results/README.md) describes the raw fields.
-
-## How to compare fairly
+## Methodology
 
 | Setting | Fixture protocol |
 | --- | --- |
@@ -52,6 +170,22 @@ npm run report -- --out results-repeat --baseline results-local/summary.json
 
 The report checks workload, measurement settings, and schedule before calculating deltas. Navigation tail values are shown from 20 samples onward. Read small differences alongside the sample counts and distributions.
 
+## Diagnostics
+
+A foreground terminal shows the current browser and round, a live progress bar, ETA, and per-visit timings and resource measurements. Persistent log lines use UTC timestamps, a level, an event name, and named fields. Strings are JSON-quoted, and unavailable values are `null`. Redirected and detached runs stay ANSI-free. The main events are `run_started`, `block_started`, `visit_finished`, `progress`, `run_finished`, and `report_written`.
+
+```sh
+npm run bench:start -- --seed workstation-1 --trace --trace-samples --out results-trace
+npm run bench:status -- --out results-trace
+tail -f results-trace/run.log
+```
+
+Use `npm run bench:stop -- --out results-trace` to stop a detached run. Completed raw visits remain available for reporting.
+
+- `--trace-samples` retains timestamped process-tree CPU and RSS points under `cpu.samples` in the measured JSONL.
+- `--trace` runs one additional fresh-session diagnostic per workload and supported Playwright browser after measurement. Open a trace with `npx playwright show-trace results-trace/traces/fixture__chromium.zip`. These visits do not enter benchmark aggregates. Trace ZIPs can contain DOM snapshots, screenshots and request data.
+- `environment.json` records the workload checksum, settings, seed, exact visit blocks, host, browser versions, and diagnostic paths. The [data dictionary](results/README.md) describes the raw fields.
+
 ## Supported browsers and live sites
 
 Renderbench supports this fixed list: `chromium`, `chrome`, `firefox`, `webkit`, `moli`, `obscura`, `oxi`, `browserr`, and `kitesurf`. The local fixture supports Chromium, system Chrome, Firefox, and WebKit.
@@ -67,9 +201,9 @@ The optional native releases require Apple Silicon. Setup verifies their [pinned
 
 Use `./setup.sh --all` for the matrix including Kitesurf. Kitesurf requires Git, pnpm 9.15.4, Bazelisk, and GNU tar from Homebrew. Setup checks out a pinned revision and prints the command to run the local Workers server in a separate terminal. Kitesurf is warm-only. Obscura and OxiBrowser block the loopback fixture in their default configurations. The fixture command supports Playwright-managed browser launches and leaves native browser protections enabled.
 
-The [live plan](bench/plan.json) includes karl.fail, Google.de, and Amazon.de. To specify a different site, pass `--url`. Live charts require a usable Chrome reference for each scenario and at least 80% matching renders in a complete group. Live render matching is a coarse screen for partial output. Consent screens, network routing, caches and adapter differences can still affect results. OxiBrowser captures full-page screenshots, and several adapters report only partial network evidence.
+The [live plan](bench/plan.json) includes karl.fail, Google.de, Deutsche Rentenversicherung, and Rockstar Games VI. To specify a different site, pass `--url`. The runner still records ready-state and reference screenshot checks for this dataset. The default live ranking uses completed captures. Run `npm run report -- --out results --ranking verified` to see the render-qualified comparison. Live render matching is a coarse screen for partial output. Consent screens, network routing, caches and adapter differences can still affect results. OxiBrowser captures full-page screenshots, and several adapters report only partial network evidence.
 
-## Source and outputs
+## Repository layout
 
 | Path | Role |
 | --- | --- |
@@ -79,159 +213,5 @@ The [live plan](bench/plan.json) includes karl.fail, Google.de, and Amazon.de. T
 | [bench/adapters/](bench/adapters) · [bench/lib/visit.mjs](bench/lib/visit.mjs) | Browser adapters and visit measurement |
 | [bench/lib/sampler.mjs](bench/lib/sampler.mjs) · [bench/lib/traces.mjs](bench/lib/traces.mjs) | Process sampling and diagnostic captures |
 | [bench/report.mjs](bench/report.mjs) · [bench/lib/report-charts.mjs](bench/lib/report-charts.mjs) | Reports, ASCII charts, and baseline deltas |
-
-## Archived live benchmark
-
-The [published report](results/REPORT.md) covers 1,725 visits on an Apple M4 MacBook Air. It uses the archived timing protocol. See the [capacity model](SCALING.md) for a process-per-session projection.
-
-<!-- BENCH:START -->
-
-## Browser comparison · karl-fail
-
-Compares visits that matched a same-scenario Chrome reference. Groups need a complete run and at least 80% matched visits.
-A dash marks an unavailable or ineligible measurement. Navigation p95 requires at least 20 measurements.
-
-### Cold visits
-
-| Browser | Recorded | OK | Matched | Nav p50 (ms) | Nav p95 (ms) | Total p50 (ms) | CPU p50 (ms) | RSS p50 (MiB) | Comparison |
-| :-- | --: | --: | --: | --: | --: | --: | --: | --: | :-- |
-| chrome | 100/100 | 100/100 | 100/100 | 84 | 117 | 953 | 1940 | 673 | Eligible |
-| firefox | 100/100 | 100/100 | 100/100 | 239 | 333 | 2512 | 5365 | 1036 | Eligible |
-| webkit | 100/100 | 100/100 | 100/100 | 129 | 220 | 842 | 470 | 123 | Eligible |
-| moli | 100/100 | 100/100 | 100/100 | 69 | 97 | 547 | 180 | 78 | Eligible |
-| obscura | 100/100 | 100/100 | 100/100 | 87 | 118 | 507 | 70 | 49 | Eligible |
-| oxi | 100/100 | 100/100 | 100/100 | 168 | 243 | 568 | 200 | 75 | Eligible |
-| browserr | 100/100 | 96/100 | 96/100 | 248 | 2398 | 807 | 340 | 144 | Eligible |
-
-**Visit total p50** · lower is better
-
-```text
-Browser   0                           | 2511.65 ms
-          +----------------------------+      p50    n  vs chrome
-obscura   |######                      |    506.8  100  0.53x
-moli      |######                      |      547  100  0.57x
-oxi       |######                      |    567.5  100  0.60x
-browserr  |#########                   |   806.85   96  0.85x
-webkit    |#########                   |    841.7  100  0.88x
-chrome    |###########                 |    952.7  100  1.00x
-firefox   |############################|  2511.65  100  2.64x
-```
-
-**Navigation p50** · lower is better
-
-```text
-Browser   0                           | 248.1 ms
-          +----------------------------+     p50    n  vs chrome
-moli      |########                    |    69.4  100  0.82x
-chrome    |##########                  |   84.45  100  1.00x
-obscura   |##########                  |   86.75  100  1.03x
-webkit    |###############             |  129.45  100  1.53x
-oxi       |###################         |  168.45  100  1.99x
-firefox   |########################### |  238.65  100  2.83x
-browserr  |############################|   248.1   96  2.94x
-```
-
-**Sampled CPU p50** · lower is better
-
-```text
-Browser   0                           | 5365 ms
-          +----------------------------+    p50    n  vs chrome
-obscura   |#                           |     70  100  0.04x
-moli      |#                           |    180  100  0.09x
-oxi       |#                           |    200  100  0.10x
-browserr  |##                          |    340   96  0.18x
-webkit    |##                          |    470  100  0.24x
-chrome    |##########                  |   1940  100  1.00x
-firefox   |############################|   5365  100  2.77x
-```
-
-**Peak RSS p50** · lower is better
-
-```text
-Browser   0                           | 1036 MiB
-          +----------------------------+     p50    n  vs chrome
-obscura   |#                           |    48.8  100  0.07x
-oxi       |##                          |    75.2  100  0.11x
-moli      |##                          |   77.65  100  0.12x
-webkit    |###                         |   122.7  100  0.18x
-browserr  |####                        |  143.95   96  0.21x
-chrome    |##################          |     673  100  1.00x
-firefox   |############################|    1036  100  1.54x
-```
-
-### Warm visits
-
-| Browser | Recorded | OK | Matched | Nav p50 (ms) | Nav p95 (ms) | Total p50 (ms) | CPU p50 (ms) | RSS p50 (MiB) | Comparison |
-| :-- | --: | --: | --: | --: | --: | --: | --: | --: | :-- |
-| chrome | 100/100 | 100/100 | 100/100 | 66 | 87 | 345 | 600 | 659 | Eligible |
-| firefox | 100/100 | 100/100 | 100/100 | 70 | 104 | 351 | 870 | 1332 | Eligible |
-| webkit | 100/100 | 100/100 | 100/100 | 82 | 109 | 319 | 40 | 123 | Eligible |
-| moli | 100/100 | 100/100 | 100/100 | 41 | 51 | 347 | 100 | 92 | Eligible |
-| obscura | 100/100 | 100/100 | 100/100 | 45 | 69 | 324 | 70 | 78 | Eligible |
-| oxi | 100/100 | 100/100 | 100/100 | 130 | 174 | 436 | 280 | 85 | Eligible |
-| browserr | 100/100 | 100/100 | 100/100 | 227 | 243 | 462 | 80 | 230 | Eligible |
-| kitesurf | 100/100 | 100/100 | 100/100 | 235 | 356 | 665 | 540 | 707 | Eligible |
-
-**Visit total p50** · lower is better
-
-```text
-Browser   0                           | 664.55 ms
-          +----------------------------+     p50    n  vs chrome
-webkit    |#############               |  319.15  100  0.93x
-obscura   |##############              |  324.45  100  0.94x
-chrome    |###############             |   344.5  100  1.00x
-moli      |###############             |     347  100  1.01x
-firefox   |###############             |   350.5  100  1.02x
-oxi       |##################          |  436.45  100  1.27x
-browserr  |###################         |   461.7  100  1.34x
-kitesurf  |############################|  664.55  100  1.93x
-```
-
-**Navigation p50** · lower is better
-
-```text
-Browser   0                           | 234.55 ms
-          +----------------------------+     p50    n  vs chrome
-moli      |#####                       |   40.65  100  0.62x
-obscura   |#####                       |    45.3  100  0.69x
-chrome    |########                    |    65.7  100  1.00x
-firefox   |########                    |    70.4  100  1.07x
-webkit    |##########                  |    81.5  100  1.24x
-oxi       |################            |   130.4  100  1.98x
-browserr  |########################### |  227.45  100  3.46x
-kitesurf  |############################|  234.55  100  3.57x
-```
-
-**Sampled CPU p50** · lower is better
-
-```text
-Browser   0                           | 870 ms
-          +----------------------------+    p50    n  vs chrome
-webkit    |#                           |     40  100  0.07x
-obscura   |##                          |     70  100  0.12x
-browserr  |###                         |     80  100  0.13x
-moli      |###                         |    100  100  0.17x
-oxi       |#########                   |    280  100  0.47x
-kitesurf  |#################           |    540  100  0.90x
-chrome    |###################         |    600  100  1.00x
-firefox   |############################|    870  100  1.45x
-```
-
-**Peak RSS p50** · lower is better
-
-```text
-Browser   0                           | 1331.7 MiB
-          +----------------------------+     p50    n  vs chrome
-obscura   |##                          |   77.85  100  0.12x
-oxi       |##                          |   84.55  100  0.13x
-moli      |##                          |      92  100  0.14x
-webkit    |###                         |   122.5  100  0.19x
-browserr  |#####                       |   230.3  100  0.35x
-chrome    |##############              |   658.8  100  1.00x
-kitesurf  |###############             |   707.3  100  1.07x
-firefox   |############################|  1331.7  100  2.02x
-```
-
-<!-- BENCH:END -->
 
 [MIT license](LICENSE).

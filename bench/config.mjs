@@ -106,7 +106,7 @@ export function parseCli(argv) {
       browsers: { type: "string" }, scenarios: { type: "string" },
       iterations: { type: "string" }, interval: { type: "string" },
       settle: { type: "string" }, timeout: { type: "string" },
-      fixture: { type: "boolean" }, live: { type: "boolean" }, seed: { type: "string" }, "trace-samples": { type: "boolean" }, trace: { type: "boolean" },
+      fixture: { type: "boolean" }, live: { type: "boolean" }, references: { type: "string" }, seed: { type: "string" }, "trace-samples": { type: "boolean" }, trace: { type: "boolean" },
       url: { type: "string" }, name: { type: "string" }, out: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
@@ -121,7 +121,7 @@ export function parseCli(argv) {
     scenarios: values.scenarios?.split(",").map((s) => s.trim()),
     iterations: num(values.iterations), interval_ms: num(values.interval),
     settle_ms: num(values.settle), timeout_ms: num(values.timeout),
-    fixture: values.fixture ?? !(values.live || values.plan || values.run || values.url), seed: values.seed, traceSamples: values["trace-samples"], trace: values.trace,
+    fixture: values.fixture ?? !(values.live || values.plan || values.run || values.url || values.references), seed: values.seed, references: values.references, traceSamples: values["trace-samples"], trace: values.trace,
     url: values.url, name: values.name, out: values.out, help: values.help,
   };
 }

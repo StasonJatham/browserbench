@@ -92,7 +92,7 @@ def image_stats(w, h, bgra):
     }
 
 
-def visit(d, url, shot_path, width, height):
+def visit(d, url, shot_path, width, height, ready_check=None):
     errors = []
     timings = {}
     metrics = {}
@@ -105,6 +105,19 @@ def visit(d, url, shot_path, width, height):
         d.wait_ready(timeout=30)
         timings["goto_ms"] = round(load_ms + (time.perf_counter() - t) * 1000, 1)
         timings["wait_ready_ms"] = round((time.perf_counter() - t) * 1000, 1)
+        if ready_check:
+            started = time.perf_counter()
+            metrics["ready"] = False
+            while time.perf_counter() - started < 10:
+                try:
+                    value = d.eval_js(ready_check)
+                    if value is True or value == "true":
+                        metrics["ready"] = True
+                        break
+                except (EvalError, TimeoutError, EngineDeadError):
+                    break
+                time.sleep(0.2)
+            timings["readiness_ms"] = round((time.perf_counter() - started) * 1000, 1)
         time.sleep(0.2)
 
         t = time.perf_counter()
@@ -200,7 +213,7 @@ def daemon(args):
         req = json.loads(line)
         if req.get("cmd") == "exit":
             break
-        m = visit(d, req["url"], req.get("shot", ""), args.width, args.height)
+        m = visit(d, req["url"], req.get("shot", ""), args.width, args.height, req.get("ready_check"))
         print(json.dumps(m), flush=True)
     try: d.close(timeout=2)
     except Exception: pass

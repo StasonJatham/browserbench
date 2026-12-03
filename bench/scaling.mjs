@@ -1,52 +1,59 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { BROWSERS, ROOT } from "./config.mjs";
-import { eligible } from "./lib/report-data.mjs";
+import { ROOT } from "./config.mjs";
+import { capacityBudget, estimateCapacity } from "./lib/capacity.mjs";
 
 const { values } = parseArgs({ options: { out: { type: "string" }, run: { type: "string" } } });
 const out = resolve(ROOT, values.out ?? "results");
 const summary = JSON.parse(readFileSync(join(out, "summary.json"), "utf8"));
-const run = values.run ?? summary.environment.plan?.[0]?.name ?? Object.keys(summary.runs)[0];
-if (!summary.runs[run]) throw new Error(`Unknown run: ${run}`);
+if (values.run && !summary.runs[values.run]) throw new Error(`Unknown run: ${values.run}`);
+const runs = values.run ? [values.run] : [...new Set([
+  ...(summary.environment.plan ?? []).map(({ name }) => name), ...Object.keys(summary.runs),
+])].filter((run) => summary.runs[run]);
 
-const fixture = summary.environment.workload?.type === "fixture";
-const usableMiB = 14 * 1024;
-const sessions = 1000;
-const cores = 10;
-const fmt = (n) => n == null ? "—" : n.toFixed(1);
-let md = `# Capacity estimates for 1,000 isolated sessions
+const budget = capacityBudget(summary.environment);
+const fmt = (n) => n.toFixed(1);
+let md = `# Parallel-session capacity estimates
 
-Input workload **${run}**. Each session owns a browser process and performs one visit. The model assumes 14 GiB available for browser RSS on a 16 GiB host and 10 perfectly utilized cores. It uses qualified-visit medians from completed groups with ${fixture ? "all fixture checks passed" : "at least 80% live render matching"}.
+These estimates model isolated warm browser processes taking back-to-back visits at their measured serial pace. The budget reserves 4 GiB and 20% of host CPU for headroom, leaving **${budget.memoryMiB / 1024} GiB and ${budget.cores} CPU cores** on this host.
 
 `;
 
-for (const scenario of ["cold", "warm"]) {
-  const title = scenario === "cold" ? "Cold · fresh processes" : "Warm · existing processes";
-  md += `## ${title}\n\n`;
-  const rows = Object.keys(BROWSERS).flatMap((browser) => {
-    const group = summary.groups[`${run}__${browser}__${scenario}`];
-    if (!eligible(group) || browser === "kitesurf") return [];
-    const metrics = group.matched_metrics;
-    const rss = metrics?.peak_rss_mb?.p50;
-    const cpu = metrics?.cpu_ms?.p50;
-    if (!(rss > 0) || cpu == null) return [];
-    return [`| ${browser} | ${fmt(rss)} | ${fmt(rss * sessions / 1024)} | ${Math.floor(usableMiB / rss)} | ${fmt(cpu * sessions / 1000)} | ${fmt(cpu * sessions / 1000 / cores)} |`];
-  });
-  md += rows.length ? [
-    "| Browser | Peak RSS (MiB/session) | RSS for 1,000 (GiB) | Sessions in 14 GiB | CPU for 1,000 (s) | Ideal CPU wall (s) |",
-    "| --- | ---: | ---: | ---: | ---: | ---: |",
-    ...rows,
-  ].join("\n") + "\n\n" : `No qualifying measurements. ${fixture ? "Check fixture validation and process sampling." : "Check the live Chrome reference and process sampling."}\n\n`;
+const measured = ["CONCURRENCY.md", "CONCURRENCY-KITESURF.md"].filter((file) => existsSync(join(out, file)));
+if (measured.length) {
+  md += "Measured results on karl.fail: " + measured.map((file) =>
+    `[${file.includes("KITESURF") ? "Kitesurf shared server" : "isolated processes"}](${values.out ? "" : "results/"}${file})`).join(" · ") + "\n\n";
 }
 
-md += `## How to interpret the estimates
+for (const run of runs) {
+  const groups = Object.values(summary.groups).filter((g) => g.run === run && g.scenario === "warm");
+  const estimates = groups.flatMap((group) => {
+    const estimate = estimateCapacity(group, budget);
+    return estimate ? [{ group, ...estimate }] : [];
+  }).sort((a, b) => b.sessions - a.sessions || b.visitsPerSecond - a.visitsPerSecond);
 
-${fixture ? "- The fixture is a small, fixed workload. Its footprint does not estimate the cost of live pages or long sessions.\n" : ""}- RSS sums resident pages across the sampled process tree. Shared pages can be counted more than once, and sampling can miss brief peaks.
-- Sampled CPU can miss startup and short-lived helpers. CPU wall is an idealized calculation that excludes network, scheduling, and startup contention.
-- One local Kitesurf Workers server has a different deployment model and is omitted from the isolated-process estimates.
-- Actual concurrency requires a load test with the intended session lifetime, cache state, worker count, and memory pressure.
+  md += `## ${run}\n\n`;
+  if (!estimates.length) {
+    md += "No qualifying measurements for this model.\n\n";
+    continue;
+  }
+  md += [
+    "| Browser | Visual evidence | Estimated sessions | RAM limit | CPU limit | p95 RSS (MiB) | Mean CPU (ms/visit) | Modeled visits/s |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...estimates.map(({ group, sessions, memory, processing, rssMiB, cpuMs, visitsPerSecond }) =>
+      `| ${group.browser} | ${group.visual_review?.status === "passed" ? "Samples passed" : "Heuristic only"} | ${sessions} | ${memory} | ${processing} | ${fmt(rssMiB)} | ${fmt(cpuMs)} | ${fmt(visitsPerSecond)} |`),
+  ].join("\n") + "\n\n";
+}
+
+md += `## Calculation and limits
+
+- **RAM limit** = available MiB ÷ p95 peak RSS per visit. **CPU limit** = available cores × mean visit time ÷ mean CPU time per visit. Estimated sessions use the lower limit, rounded down.
+- **Visits/s** divides estimated sessions by mean seconds per visit. It assumes independent jobs and sustained single-session timing. The measured benchmark was serial.
+- Warm comparisons use 1280×800 captures and complete resource samples. Kitesurf uses a shared server. OxiBrowser cohorts with different capture dimensions have different screenshot workloads.
+- Measurements come from groups that passed the render heuristic and had no documented visual failure. “Samples passed” means a manual review of saved frames. “Heuristic only” can include incomplete visual renders.
+- Sampled RSS can miss spikes and counts shared resident pages per process. CPU sampling can miss brief helpers. Network bottlenecks, memory pressure under load, and shared-browser concurrency require separate measurement.
 `;
 
 const path = values.out ? join(out, "SCALING.md") : join(ROOT, "SCALING.md");

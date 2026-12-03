@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { BIN, BROWSERS, ROOT } from "../config.mjs";
 import { FIXTURE_READY } from "../fixture.mjs";
+import { awaitLiveReady } from "../lib/live-verification.mjs";
 import { attachNetwork, pageData, takeScreenshot } from "../lib/pwvisit.mjs";
 import { directChildren, killTree, pidsMatching, pidsOnPort, round, sleep, waitForHttp, withTimeout } from "../lib/util.mjs";
 
@@ -76,17 +77,17 @@ export class PlaywrightSession {
     return this;
   }
 
-  async visit({ url, shotPath }) {
-    if (!this.opts.tracePath) return this.collectVisit({ url, shotPath });
+  async visit({ url, shotPath, readyCheck }) {
+    if (!this.opts.tracePath) return this.collectVisit({ url, shotPath, readyCheck });
     await this.context.tracing.start({ screenshots: true, snapshots: true, sources: false });
     try {
-      return await this.collectVisit({ url, shotPath });
+      return await this.collectVisit({ url, shotPath, readyCheck });
     } finally {
       await this.context.tracing.stop({ path: this.opts.tracePath });
     }
   }
 
-  async collectVisit({ url, shotPath }) {
+  async collectVisit({ url, shotPath, readyCheck }) {
     const out = { events: {} };
     const tPage = performance.now();
     const page = await this.newPage();
@@ -111,6 +112,11 @@ export class PlaywrightSession {
       } catch (e) { out.readiness_error = e.message.split("\n")[0]; }
       out.events.readiness_ms = round(performance.now() - readyAt);
     }
+    if (readyCheck && !out.goto_error) {
+      const started = performance.now();
+      out.ready = await awaitLiveReady(() => withTimeout(page.evaluate(readyCheck), 1500, "readiness probe"), 10000);
+      out.events.readiness_ms = round(performance.now() - started);
+    }
     await sleep(this.opts.settle_ms);
     const tEval = performance.now();
     try { out.page = await withTimeout(pageData(page), 10000, "page data"); } catch (e) { out.page_error = e.message.split("\n")[0]; }
@@ -131,7 +137,7 @@ export class PlaywrightSession {
       const pages = this.context.pages();
       page = pages[0] ?? (await this.context.newPage());
     }
-    if (this.spec.mode === "cdp") { try { await page.setViewportSize({ width: 1280, height: 800 }); } catch {} }
+    if (this.spec.mode === "cdp" || this.spec.mode === "kitesurf") { try { await page.setViewportSize({ width: 1280, height: 800 }); } catch {} }
     return page;
   }
 
