@@ -1,9 +1,10 @@
 import { chromium, firefox, webkit } from "playwright";
 import { spawn } from "node:child_process";
-import { openSync } from "node:fs";
+import { closeSync, openSync } from "node:fs";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { BIN, BROWSERS, ROOT } from "../config.mjs";
+import { FIXTURE_READY } from "../fixture.mjs";
 import { attachNetwork, pageData, takeScreenshot } from "../lib/pwvisit.mjs";
 import { directChildren, killTree, pidsMatching, pidsOnPort, round, sleep, waitForHttp, withTimeout } from "../lib/util.mjs";
 
@@ -17,6 +18,7 @@ const INIT = `(() => {
 })();`;
 
 const LAUNCH = {
+  chromium: () => chromium.launch({ headless: true }),
   chrome: () => chromium.launch({ channel: "chrome", headless: true }),
   firefox: () => firefox.launch({ headless: true }),
   webkit: () => webkit.launch({ headless: true }),
@@ -60,12 +62,14 @@ export class PlaywrightSession {
       const bin = join(BIN, spec.bin);
       const args = [...spec.args, "--port", String(this.port)];
       const logFd = openSync(join(this.opts.outDir, "logs", `${this.name}-${process.pid}.log`), "a");
-      this.proc = spawn(bin, args, { detached: true, stdio: ["ignore", logFd, logFd] });
+      try {
+        this.proc = spawn(bin, args, { detached: true, stdio: ["ignore", logFd, logFd] });
+      } finally { closeSync(logFd); }
       this.opts.registry?.add(this.proc.pid);
       this.sampler.addRoot(this.proc.pid);
-      await waitForHttp(`http://127.0.0.1:${this.port}/json/version`, 40000, this.proc);
+      const info = await waitForHttp(`http://127.0.0.1:${this.port}/json/version`, 40000, this.proc);
       this.browser = await chromium.connectOverCDP(`http://127.0.0.1:${this.port}`, { timeout: this.opts.timeout_ms });
-      this.version = (await (await fetch(`http://127.0.0.1:${this.port}/json/version`)).json().catch(() => ({})))?.Browser || null;
+      this.version = info.Browser || null;
       this.context = this.browser.contexts()[0] ?? (await this.browser.newContext());
     }
     this.startup_ms = performance.now() - t0;
@@ -73,6 +77,16 @@ export class PlaywrightSession {
   }
 
   async visit({ url, shotPath }) {
+    if (!this.opts.tracePath) return this.collectVisit({ url, shotPath });
+    await this.context.tracing.start({ screenshots: true, snapshots: true, sources: false });
+    try {
+      return await this.collectVisit({ url, shotPath });
+    } finally {
+      await this.context.tracing.stop({ path: this.opts.tracePath });
+    }
+  }
+
+  async collectVisit({ url, shotPath }) {
     const out = { events: {} };
     const tPage = performance.now();
     const page = await this.newPage();
@@ -90,6 +104,13 @@ export class PlaywrightSession {
       out.goto_error = e.message.split("\n")[0];
     }
     out.events.goto_ms = round(performance.now() - tGoto);
+    if (this.opts.fixture && !out.goto_error) {
+      const readyAt = performance.now();
+      try {
+        await page.waitForFunction((title) => document.title === title, FIXTURE_READY, { timeout: this.opts.timeout_ms });
+      } catch (e) { out.readiness_error = e.message.split("\n")[0]; }
+      out.events.readiness_ms = round(performance.now() - readyAt);
+    }
     await sleep(this.opts.settle_ms);
     const tEval = performance.now();
     try { out.page = await withTimeout(pageData(page), 10000, "page data"); } catch (e) { out.page_error = e.message.split("\n")[0]; }
@@ -119,7 +140,10 @@ export class PlaywrightSession {
     // Kitesurf is an external long-lived dev server: closing the CDP connection
     // could terminate its isolates, so only drop it when this process exits.
     if (this.spec.mode !== "kitesurf") { try { await this.browser?.close(); } catch {} }
-    if (this.proc) killTree(this.proc.pid);
+    if (this.proc) {
+      killTree(this.proc.pid);
+      this.opts.registry?.delete(this.proc.pid);
+    }
     this.shutdown_ms = round(performance.now() - t0);
   }
 

@@ -1,6 +1,5 @@
-import { execFile, spawn } from "node:child_process";
-import { promisify } from "node:util";
-import { existsSync, openSync, readFileSync, unlinkSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { closeSync, existsSync, openSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import readline from "node:readline";
@@ -19,23 +18,21 @@ export class OxiSession {
   async start() {
     const t0 = performance.now();
     const logFd = openSync(join(this.opts.outDir, "logs", `oxi-${process.pid}.log`), "a");
-    this.proc = spawn(join(BIN, this.spec.bin), ["session", "--no-audit"], { detached: true, stdio: ["pipe", "pipe", logFd] });
+    try {
+      this.proc = spawn(join(BIN, this.spec.bin), ["session", "--no-audit"], { detached: true, stdio: ["pipe", "pipe", logFd] });
+    } finally { closeSync(logFd); }
     this.opts.registry?.add(this.proc.pid);
     this.sampler.addRoot(this.proc.pid);
     const rl = readline.createInterface({ input: this.proc.stdout });
     rl.on("line", (line) => {
-      try { this.queue.shift()?.(JSON.parse(line)); } catch { /* engine log line */ }
+      try { const response = JSON.parse(line); this.queue.shift()?.(response); } catch { /* engine log line */ }
     });
     const created = await this.send("new");
     this.tab = created?.data?.tab_id;
     if (!this.tab) throw new Error(`oxi new tab failed: ${JSON.stringify(created).slice(0, 300)}`);
     this.startup_ms = performance.now() - t0;
-    this.version = (await this.versionProbe()) || null;
+    this.version = this.opts.versions.oxi;
     return this;
-  }
-
-  async versionProbe() {
-    try { return (await promisify(execFile)(join(BIN, this.spec.bin), ["--version"])).stdout.trim(); } catch { return null; }
   }
 
   send(cmd, timeoutMs = this.opts.timeout_ms) {
@@ -98,7 +95,8 @@ export class OxiSession {
     const t0 = performance.now();
     try { this.proc.stdin.write("exit\n"); } catch {}
     await sleep(50);
-    killTree(this.proc.pid);
+    killTree(this.proc?.pid);
+    this.opts.registry?.delete(this.proc?.pid);
     this.shutdown_ms = round(performance.now() - t0);
   }
 }

@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { BIN } from "../config.mjs";
 import { performance } from "node:perf_hooks";
@@ -19,14 +19,14 @@ export class BrowserrSession {
   }
 
   async start() {
-    this.version = execFileSync(join(BIN, this.spec.bin), ["--version"]).toString().trim();
+    this.version = this.opts.versions.browserr;
     const t0 = performance.now();
-    this.proc = spawn(PYTHON, this.args(["--daemon"]), { stdio: ["pipe", "pipe", "pipe"] });
+    this.proc = spawn(PYTHON, this.args(["--daemon"]), { stdio: ["pipe", "pipe", "ignore"] });
     this.opts.registry?.add(this.proc.pid);
     this.sampler.addRoot(this.proc.pid);
     const rl = readline.createInterface({ input: this.proc.stdout });
     rl.on("line", (line) => {
-      try { this.queue.shift()?.(JSON.parse(line)); } catch { /* engine noise */ }
+      try { const response = JSON.parse(line); this.queue.shift()?.(response); } catch { /* engine noise */ }
     });
     const ready = await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error("browserr daemon did not become ready")), 60000);
@@ -56,8 +56,8 @@ export class BrowserrSession {
     const t0 = performance.now();
     try { this.proc?.stdin?.write('{"cmd":"exit"}\n'); } catch {}
     await new Promise((r) => setTimeout(r, 100));
-    try { this.proc?.kill("SIGKILL"); } catch {}
     killTree(this.proc?.pid);
+    this.opts.registry?.delete(this.proc?.pid);
     this.shutdown_ms = round(performance.now() - t0);
   }
 }

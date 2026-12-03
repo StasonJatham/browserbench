@@ -6,7 +6,8 @@ results/logs/
 results/run.log
 results/bench.pid
 results/raw/*.error.txt
-results/screenshots/amazon-*
-results/screenshots/google-*
+/results/screenshots/
 .DS_Store
 *.log
+
+/results-*/

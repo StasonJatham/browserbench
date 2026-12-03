@@ -2,49 +2,107 @@
 // Benchmark runner. A "visit" is: start/reuse browser -> load page -> screenshot
 // -> collect network/page/process metrics -> close. Runs come from bench/plan.json
 // (page + iteration count, e.g. karl.fail x100, google.de x10, amazon.de x5).
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { performance } from "node:perf_hooks";
-import { BIN, BROWSERS, ROOT, loadPlan, parseCli } from "./config.mjs";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+import { BROWSERS, ROOT, loadPlan, parseCli, resolveOutput } from "./config.mjs";
+import { FIXTURE_VERSION, startFixture } from "./fixture.mjs";
 import { createSession } from "./adapters/index.mjs";
 import { Sampler } from "./lib/sampler.mjs";
-import { cacheBust, envInfo, hostSnapshot, killTree, round, sleep } from "./lib/util.mjs";
+import { envInfo, killTree, sleep } from "./lib/util.mjs";
 
-const HELP = `Usage: node bench/run.mjs [options]
-  --plan <file>        plan JSON (default bench/plan.json)
-  --run <name>         only this run (repeatable)
-  --browsers a,b       override browser list
-  --scenarios cold,warm
-  --iterations N       override all run iteration counts
-  --url URL            ad-hoc single-page run instead of the plan
-  --interval MS        process sampling interval (default 100)
-  --settle MS          settle after load (default 200)
-  --timeout MS         navigation timeout (default 30000)
-  --out DIR            results directory (default results)
-  -h, --help`;
+import { scheduleVisits } from "./lib/schedule.mjs";
+import { captureTraces } from "./lib/traces.mjs";
+import { log } from "./lib/log.mjs";
+import { Progress } from "./lib/progress.mjs";
+import { runVisit } from "./lib/visit.mjs";
+import { dirSizeKb, getVersion, probeLatency, probeOxiHar, versionFromResults } from "./lib/run-environment.mjs";
 
-const now = () => performance.now();
+const HELP = `Usage: npm run bench -- [options]
+
+With no options, run the local Chromium, Firefox and WebKit fixture and write REPORT.md.
+
+  --live              run the bundled live-site plan
+  --browsers LIST     comma-separated names from the supported list
+  --iterations N      visits per browser and scenario
+  --scenarios LIST    cold, warm or cold,warm
+  --out DIR           use a fresh output directory (default: results-local)
+  --trace             capture separate Playwright diagnostic traces
+  --trace-samples     retain individual CPU/RSS samples
+
+Live options: --run NAME, --url URL, --name NAME, --plan FILE
+Measurement options: --seed VALUE, --interval MS, --settle MS, --timeout MS
+Supported browsers: ${Object.keys(BROWSERS).join(", ")}
+`;
 
 async function main() {
   const cli = parseCli(process.argv.slice(2));
   if (cli.help) return console.log(HELP);
+  if (Number(process.versions.node.split(".")[0]) < 26) throw new Error("Renderbench requires Node.js 26 or newer.");
+  if (process.platform !== "darwin") throw new Error("Renderbench process measurements currently require macOS.");
+  // Validate inputs before opening a listener or creating output files.
   const plan = loadPlan(cli);
+  const fixture = cli.fixture ? await startFixture() : null;
+  try {
+    if (fixture) plan.runs[0].url = fixture.url;
+    await runBenchmark(cli, plan);
+  } finally {
+    await fixture?.close();
+  }
+  // An external CDP session can keep a socket open after the run is complete.
+  process.exit(process.exitCode ?? 0);
+}
+
+async function runBenchmark(cli, plan) {
   const opts = {
     interval_ms: cli.interval_ms ?? plan.defaults.interval_ms,
     settle_ms: cli.settle_ms ?? plan.defaults.settle_ms,
     timeout_ms: cli.timeout_ms ?? plan.defaults.timeout_ms,
-    outDir: resolve(ROOT, cli.out ?? plan.defaults.out ?? "results"),
+    outDir: resolveOutput(cli, plan),
     benchDir: join(ROOT, "bench"),
-    planPath: plan.defaults.plan,
+    fixture: Boolean(cli.fixture),
+    traceSamples: Boolean(cli.traceSamples),
   };
   for (const d of [opts.outDir, join(opts.outDir, "raw"), join(opts.outDir, "logs"), join(opts.outDir, "screenshots")]) mkdirSync(d, { recursive: true });
 
+  const environmentFile = join(opts.outDir, "environment.json");
+  if (existsSync(environmentFile) || readdirSync(join(opts.outDir, "raw")).length) {
+    throw new Error(`Output directory already contains a run: ${opts.outDir}. Use a fresh --out directory.`);
+  }
   const browsers = [...new Set(plan.runs.flatMap((r) => r.browsers))];
   const env = envInfo();
+  const seed = cli.seed ?? (opts.fixture ? "renderbench-v1" : null);
+  const groups = plan.runs.flatMap((run) => run.browsers.flatMap((browser) =>
+    run.scenarios.filter((scenario) => {
+      if (BROWSERS[browser][scenario] !== false) return true;
+      log("WARN", "scenario_unsupported", { run: run.name, browser, scenario });
+      return false;
+    }).map((scenario) => ({ run, browser, scenario, iterations: run.iterations }))));
+  if (!groups.length) throw new Error("No browser supports the selected scenarios");
+  const tasks = scheduleVisits(groups, seed);
+  env.workload = opts.fixture ? {
+    type: "fixture",
+    version: FIXTURE_VERSION,
+    sha256: createHash("sha256").update(readFileSync(new URL("./fixture.mjs", import.meta.url))).digest("hex"),
+  } : { type: "live" };
+  env.measurement = {
+    timing: opts.fixture ? "fixture-wall-v1" : "wall-v1",
+    interval_ms: opts.interval_ms, settle_ms: opts.settle_ms, timeout_ms: opts.timeout_ms,
+    process_samples: opts.traceSamples,
+    ...(opts.fixture ? { viewport: [1280, 800], dpr: 1, warmup_visits: 1, cache_control: "no-store" } : {}),
+  };
+  env.schedule = {
+    seed, order: seed == null ? "sequential" : "rotating-rounds",
+    rounds: tasks.at(-1).round,
+    groups: groups.map(({ run, browser, scenario, iterations }) => ({ run: run.name, browser, scenario, expected: iterations })),
+    blocks: tasks.map(({ run, browser, scenario, first, count, round }) => ({ run: run.name, browser, scenario, first, count, round })),
+  };
+  env.status = "running";
   env.target = plan.runs.map((r) => r.url);
-  env.plan = plan.runs.map(({ name, url, iterations, scenarios }) => ({ name, url, iterations, scenarios }));
+  env.plan = plan.runs.map(({ name, url, iterations, scenarios, browsers }) => ({ name, url, iterations, scenarios, browsers }));
   env.versions = Object.fromEntries(browsers.map((b) => [b, getVersion(b)]));
+  opts.versions = env.versions;
   env.install_size_kb = Object.fromEntries(browsers.flatMap((b) => {
     const p = BROWSERS[b].path;
     return p && existsSync(join(ROOT, p)) ? [[b, dirSizeKb(join(ROOT, p))]] : [];
@@ -52,13 +110,7 @@ async function main() {
   env.playwright = JSON.parse(readFileSync(join(ROOT, "node_modules/playwright/package.json"), "utf8")).version;
   env.command = `node bench/run.mjs ${process.argv.slice(2).join(" ")}`.trim();
   env.latency_probe = { before: null, after: null };
-  writeFileSync(join(opts.outDir, "environment.json"), JSON.stringify(env, null, 2));
-
-  console.log(`Plan: ${plan.runs.map((r) => `${r.name} x${r.iterations}`).join(", ")}`);
-  console.log(`Browsers: ${browsers.join(", ")}`);
-  env.latency_probe.before = await probeLatency(plan.runs[0].url);
-  if (browsers.includes("oxi")) env.oxi_har_probe = await probeOxiHar(plan.runs[0].url, opts);
-  writeFileSync(join(opts.outDir, "environment.json"), JSON.stringify(env, null, 2));
+  writeFileSync(environmentFile, JSON.stringify(env, null, 2), { flag: "wx" });
 
   const port = 9400 + Math.floor(Math.random() * 300);
   const registry = new Set();
@@ -67,72 +119,87 @@ async function main() {
     for (const pid of registry) killTree(pid);
     registry.clear();
   };
-  process.once("SIGINT", () => { cleanup(); process.exit(130); });
-  process.once("SIGTERM", () => { cleanup(); process.exit(143); });
+  const progress = new Progress(groups.reduce((total, task) => total + task.iterations, 0));
+  const stop = (code) => {
+    cleanup();
+    env.status = "interrupted";
+    writeFileSync(environmentFile, JSON.stringify(env, null, 2));
+    progress.close(env.status);
+    process.exit(code);
+  };
+  process.once("SIGINT", () => stop(130));
+  process.once("SIGTERM", () => stop(143));
   try {
-    const tasks = [];
-    for (const run of plan.runs) {
-      for (const browser of run.browsers) {
-        for (const scenario of run.scenarios) {
-          if (scenario === "cold" && BROWSERS[browser].cold === false) { console.log(`\n=== ${run.name} / ${browser} / cold: skipped (external dev server)`); continue; }
-          if (scenario === "warm" && BROWSERS[browser].warm === false) { console.log(`\n=== ${run.name} / ${browser} / warm: skipped (no warm adapter)`); continue; }
-          tasks.push({ run, browser, scenario, iterations: run.iterations });
-        }
+    log("INFO", "run_started", {
+      workload: env.workload.type, runs: plan.runs.map(({ name }) => name), browsers, groups: groups.length,
+      planned: progress.total, rounds: env.schedule.rounds, seed, out: opts.outDir,
+    });
+    if (!opts.fixture) {
+      progress.phase("latency_probe_started", "Probing target latency", { stage: "before" });
+      env.latency_probe.before = await probeLatency(plan.runs[0].url);
+    }
+    writeFileSync(environmentFile, JSON.stringify(env, null, 2));
+    let complete = true;
+    for (const [idx, task] of tasks.entries()) {
+      progress.group(task, idx, tasks.length);
+      if (!await runGroup({ ...task, opts, port, progress })) complete = false;
+    }
+    if (!complete || (opts.fixture && progress.failed > 0)) process.exitCode = 1;
+    if (!opts.fixture) {
+      progress.phase("latency_probe_started", "Probing target latency after visits", { stage: "after" });
+      env.latency_probe.after = await probeLatency(plan.runs[0].url);
+      if (browsers.includes("oxi")) {
+        progress.phase("har_probe_started", "Probing OxiBrowser HAR support", { browser: "oxi" });
+        env.oxi_har_probe = await probeOxiHar(plan.runs[0].url, opts);
       }
     }
-    const progress = { total: tasks.reduce((a, t) => a + t.iterations, 0), done: 0, started: Date.now() };
-    console.log(`\n${tasks.length} groups, ${progress.total} visits total. Log: ${join(opts.outDir, "run.log")}`);
-    for (const [idx, task] of tasks.entries()) {
-      console.log(`\n[${idx + 1}/${tasks.length}] ${task.run.name} / ${task.browser} / ${task.scenario} (${task.iterations} visits)`);
-      await runGroup({ ...task, opts, port, progress });
-    }
-    env.latency_probe.after = await probeLatency(plan.runs[0].url);
+    if (cli.trace) env.traces = await captureTraces({ groups, opts, port, progress });
+    env.status = complete ? "complete" : "partial";
     env.versions = Object.fromEntries(Object.entries(env.versions).map(([b, v]) => [b, v || versionFromResults(opts, b)]));
-    writeFileSync(join(opts.outDir, "environment.json"), JSON.stringify(env, null, 2));
+    writeFileSync(environmentFile, JSON.stringify(env, null, 2));
   } finally {
+    progress.close(env.status === "running" ? "failed" : env.status);
     cleanup();
-    if (plan.runs.some((r) => r.browsers.includes("kitesurf")) && process.env.RENDERBENCH_KEEP_KITESURF !== "1") stopKitesurf();
   }
-  console.log(`\nDone. Aggregate with: node bench/report.mjs --out ${opts.outDir}`);
-  process.exit(0);
+  const report = spawnSync(process.execPath, [join(opts.benchDir, "report.mjs"), "--out", opts.outDir], { encoding: "utf8", stdio: ["ignore", "ignore", "pipe"] });
+  if (report.status !== 0) {
+    process.exitCode = 1;
+    log("ERROR", "report_failed", { out: opts.outDir, error: report.error?.message ?? report.stderr.trim().slice(0, 1000) });
+  } else {
+    log("INFO", "report_written", { path: join(opts.outDir, "REPORT.md") });
+  }
+  await new Promise((resolve) => process.stdout.write("", resolve));
 }
 
-async function runGroup({ run, browser, scenario, iterations, opts, port, progress }) {
+async function runGroup({ run, browser, scenario, iterations, first, count, round, opts, port, progress }) {
   const file = join(opts.outDir, "raw", `${run.name}__${browser}__${scenario}.jsonl`);
-  writeFileSync(file, "");
-  console.log(`\n=== ${run.name} / ${browser} / ${scenario}: ${iterations} visits ===`);
+  let attempted = 0;
   let session = null;
   let sampler = null;
   try {
     if (scenario === "warm") {
-      sampler = new Sampler(opts.interval_ms);
+      sampler = new Sampler(opts.interval_ms, { trace: opts.traceSamples });
       session = createSession(browser, { opts, sampler, scenario, port });
       await session.start();
       sampler.start();
       await sleep(500);
-    }
-    for (let i = 1; i <= iterations; i++) {
-      const rec = await runVisit({ run, browser, scenario, iteration: i, iterations, opts, session, port });
-      appendFileSync(file, JSON.stringify(rec) + "\n");
-      const bits = [`#${i}`, rec.ok ? "ok" : "FAIL"];
-      if (rec.startup_ms != null) bits.push(`start=${Math.round(rec.startup_ms)}ms`);
-      if (rec.events?.goto_ms != null) bits.push(`nav=${Math.round(rec.events.goto_ms)}ms`);
-      if (rec.screenshot?.screenshot_ms != null) bits.push(`shot=${Math.round(rec.screenshot.screenshot_ms)}ms`);
-      if (rec.mem_peak_mb) bits.push(`rss=${rec.mem_peak_mb}MB`);
-      if (rec.cpu?.cpu_total_ms != null) bits.push(`cpu=${rec.cpu.cpu_total_ms}ms`);
-      if (!rec.ok) bits.push(`err=${(rec.error || rec.goto_error || rec.screenshot?.screenshot_error || "").slice(0, 90)}`);
-      console.log(bits.join(" "));
-      progress.done++;
-      if (progress.done % 10 === 0 || progress.done === progress.total) {
-        const elapsed = Date.now() - progress.started;
-        const eta = progress.done ? Math.round((elapsed / progress.done) * (progress.total - progress.done)) : 0;
-        console.log(`  progress ${progress.done}/${progress.total} (${Math.round((progress.done / progress.total) * 100)}%) · elapsed ${fmtDuration(elapsed)} · ETA ${fmtDuration(eta)}`);
+      if (opts.fixture) {
+        const warmup = await runVisit({ run, browser, scenario, iterations, iteration: 0, round, opts, session, port });
+        if (!warmup.validation.ok) throw new Error("Warm-up failed the fixture checks");
       }
+    }
+    for (let i = first; i < first + count; i++) {
+      const rec = await runVisit({ run, browser, scenario, iteration: i, iterations, round, opts, session, port });
+      appendFileSync(file, JSON.stringify(rec) + "\n");
+      attempted++;
+      progress.visit(rec);
       await sleep(i % 10 === 0 ? 250 : 25);
     }
+    return true;
   } catch (e) {
-    console.error(`fatal ${run.name}/${browser}/${scenario}: ${e.message}`);
-    writeFileSync(join(opts.outDir, "raw", `${run.name}__${browser}__${scenario}.error.txt`), e.stack || e.message);
+    progress.skip(count - attempted, { run: run.name, browser, scenario, round }, e.message);
+    appendFileSync(join(opts.outDir, "raw", `${run.name}__${browser}__${scenario}.error.txt`), `Round ${round}: ${e.stack || e.message}\n`);
+    return false;
   } finally {
     try { await session?.stop(); } catch {}
     sampler?.stop();
@@ -140,136 +207,4 @@ async function runGroup({ run, browser, scenario, iterations, opts, port, progre
   }
 }
 
-async function runVisit({ run, browser, scenario, iteration, iterations, opts, session, port }) {
-  const url = cacheBust(run.url, `${browser}-${scenario}-${iteration}`);
-  const shotSample = iteration === 1 || iteration === iterations || iteration === Math.ceil(iterations / 2);
-  const shotPath = shotSample ? join(opts.outDir, "screenshots", `${run.name}-${browser}-${scenario}-${iteration}.png`) : null;
-  const rec = {
-    run: run.name, browser, browser_label: BROWSERS[browser].label, scenario, iteration,
-    target_url: run.url, request_url: url, started_at: new Date().toISOString(),
-    host: { before: await hostSnapshot() },
-  };
-  let sampler = null, mark = null, ownSession = null;
-  try {
-    if (scenario === "cold") {
-      ownSession = createSession(browser, { opts, sampler: null, scenario, port });
-      sampler = new Sampler(opts.interval_ms);
-      ownSession.sampler = sampler;
-      await ownSession.start();
-      sampler.start();
-      rec.startup_ms = round(ownSession.startup_ms ?? 0);
-      rec.browser_version = ownSession.version ?? null;
-      rec.idle_rss_kb = (await sampler.sampleNow()).rss_kb;
-      mark = sampler.mark();
-      sampler.resetPeaks();
-      const priorStartup = rec.startup_ms;
-      const visit = await ownSession.visit({ url, shotPath });
-      Object.assign(rec, visit);
-      rec.startup_ms = visit.startup_ms ?? priorStartup;
-      await ownSession.stop();
-      rec.shutdown_ms = ownSession.shutdown_ms ?? null;
-      Object.assign(rec, { cpu: sampler.since(mark) });
-      sampler.stop();
-    } else {
-      sampler = session.sampler;
-      mark = sampler.mark();
-      sampler.resetPeaks();
-      Object.assign(rec, await session.visit({ url, shotPath }));
-      rec.startup_ms = 0;
-      rec.browser_version = session.version ?? null;
-      rec.idle_rss_kb = mark.rssKb;
-      Object.assign(rec, { cpu: sampler.since(mark) });
-    }
-    rec.mem = { peak_rss_kb: rec.cpu?.peak_rss_kb ?? null, peak_procs: rec.cpu?.peak_procs ?? null };
-    rec.mem_peak_mb = rec.mem.peak_rss_kb ? round(rec.mem.peak_rss_kb / 1024) : null;
-    rec.ok = !rec.goto_error && !rec.error && !rec.screenshot?.screenshot_error && !!rec.screenshot;
-    const visitWall = (rec.events?.goto_ms ?? 0) + opts.settle_ms + (rec.events?.eval_ms ?? 0) + (rec.screenshot?.screenshot_ms ?? 0) + (rec.events?.page_close_ms ?? 0);
-    rec.total_ms = round((rec.startup_ms ?? 0) + visitWall + (rec.shutdown_ms ?? 0));
-    rec.pipeline_ms = round(visitWall);
-    rec.cpu_pct_of_total = rec.cpu?.cpu_total_ms != null && rec.total_ms ? round((rec.cpu.cpu_total_ms / rec.total_ms) * 100) : null;
-  } catch (e) {
-    rec.ok = false;
-    rec.error = e.message;
-    if (sampler) { try { rec.cpu = sampler.since(mark ?? sampler.mark()); } catch {} }
-    try { await ownSession?.stop(); } catch {}
-  } finally {
-    if (scenario === "cold") sampler?.stop();
-  }
-  rec.host.after = await hostSnapshot();
-  rec.finished_at = new Date().toISOString();
-  return rec;
-}
-
-// Kitesurf's dev server is started by setup.sh and recorded in results/kitesurf.pid.
-// Stop only that recorded process tree; never match processes by name.
-function stopKitesurf() {
-  const pidFile = join(ROOT, "results", "kitesurf.pid");
-  if (!existsSync(pidFile)) return;
-  try {
-    const pid = Number(readFileSync(pidFile, "utf8").trim());
-    if (pid) killTree(pid);
-    unlinkSync(pidFile);
-  } catch {}
-}
-
-function fmtDuration(ms) {
-  const s = Math.round(ms / 1000);
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-  return h ? `${h}h${String(m).padStart(2, "0")}m` : m ? `${m}m${String(sec).padStart(2, "0")}s` : `${sec}s`;
-}
-
-function getVersion(browser) {
-  const spec = BROWSERS[browser];
-  if (!spec.versionCmd) return null;
-  const [cmd, ...args] = spec.versionCmd;
-  const r = spawnSync(cmd.includes("/") && !cmd.startsWith("/") ? join(ROOT, cmd) : cmd, args, { cwd: ROOT, encoding: "utf8", timeout: 10000 });
-  return (r.stdout || r.stderr || "").trim().split("\n")[0] || null;
-}
-
-function versionFromResults(opts, browser) {
-  for (const f of readdirSafe(join(opts.outDir, "raw"))) {
-    if (!f.startsWith(`${browser}__`) && !f.includes(`__${browser}__`)) continue;
-    for (const line of readFileSync(join(opts.outDir, "raw", f), "utf8").split("\n").slice(0, 3)) {
-      try { const v = JSON.parse(line).browser_version; if (v) return v; } catch {}
-    }
-  }
-  return null;
-}
-
-function readdirSafe(dir) {
-  try { return readdirSync(dir); } catch { return []; }
-}
-
-function dirSizeKb(path) {
-  const r = spawnSync("du", ["-sk", path], { encoding: "utf8" });
-  return +(r.stdout || "0").split(/\s+/)[0] || null;
-}
-
-async function probeLatency(url, n = 5) {
-  const times = [];
-  for (let i = 0; i < n; i++) {
-    const t = now();
-    try { await fetch(url, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(10000) }); times.push(round(now() - t)); } catch { times.push(null); }
-    await sleep(150);
-  }
-  const ok = times.filter((x) => x != null).sort((a, b) => a - b);
-  return { samples_ms: times, p50_ms: ok[Math.floor(ok.length / 2)] ?? null, min_ms: ok[0] ?? null, max_ms: ok.at(-1) ?? null };
-}
-
-async function probeOxiHar(url, opts) {
-  const harPath = join(opts.outDir, "logs", "oxi-probe.har");
-  const t0 = Date.now();
-  const r = spawnSync(join(BIN, BROWSERS.oxi.bin), ["fetch", url, "--json", "--no-audit", "--har", harPath, "--fields", "url,title,status"], { cwd: ROOT, encoding: "utf8", timeout: 120000 });
-  let har = null;
-  try {
-    const entries = JSON.parse(readFileSync(harPath, "utf8")).log?.entries || [];
-    har = {
-      requests: entries.length,
-      bytes: entries.reduce((a, e) => a + (e.response?.content?.size || 0), 0),
-      by_status: entries.reduce((m, e) => { const s = e.response?.status; m[s] = (m[s] || 0) + 1; return m; }, {}),
-    };
-  } catch (e) { har = { error: e.message }; }
-  return { wall_ms: Date.now() - t0, exit_code: r.status, har, stderr: (r.stderr || "").slice(-300) };
-}
-
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((error) => { log("ERROR", "run_error", { error: error.message }); process.exit(1); });

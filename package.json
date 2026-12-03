@@ -2,9 +2,14 @@
   "name": "browserbench",
   "version": "1.0.0",
   "description": "Benchmark agent browsers (Chrome, Firefox, WebKit, Moli, Obscura, OxiBrowser, Browserr, Kitesurf) on real pages: render, screenshot, network, CPU, RAM.",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "test": "node --test bench/test.mjs",
     "bench": "node bench/run.mjs",
+    "bench:fixture": "node bench/run.mjs --fixture",
+    "doctor": "node bench/doctor.mjs",
     "report": "node bench/report.mjs",
     "setup": "./setup.sh",
     "bench:start": "node bench/benchctl.mjs start",
@@ -17,7 +22,9 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "playwright": "^1.65.2"
+    "log-update": "8.0.0",
+    "playwright": "^1.65.2",
+    "pngjs": "7.0.0"
   },
   "private": "false"
 }

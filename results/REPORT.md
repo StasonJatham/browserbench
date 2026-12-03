@@ -1,17 +1,25 @@
 # Agent browser benchmark
 
-Generated 2026-12-03T07:09:05.364Z. Plan: karl-fail (https://karl.fail/) ×100, google-de (https://www.google.de/) ×10, amazon-de (https://www.amazon.de/) ×5.
+Generated 2026-12-03T07:44:04.227Z.
 
 ## Environment
 
 | Item | Value |
 | :-- | :-- |
 | Host | Apple M4 · 10 cores · 16 GB · Mac16,13 |
-| OS | macOS 27.2.1 (Darwin 27.2.0 arm64) |
+| OS | Darwin 27.2.0 arm64 |
 | Node / Playwright | v26.13.1 / 1.65.2 |
+| Workload | Live pages |
+| Fixture SHA-256 | — |
+| Dataset status | Archived |
+| Execution order | Archived or unrecorded |
+| Warm-up visits per warm block | — |
+| Process sample traces | Disabled |
+| Timing protocol | Archived or unrecorded |
+| Collected | 2026-12-03T06:18:35.355Z |
 | Power | — |
 | Low power mode | — |
-| Sampling | 100 ms process-tree `ps` (peak RSS + cumulative CPU) |
+| Sampling | process-tree ps every 100 (archived default) ms |
 | Latency probe | before p50 43 ms · after p50 30 ms |
 | Command | `node bench/run.mjs --plan bench/plan.json` |
 ### Browsers
@@ -26,214 +34,485 @@ Generated 2026-12-03T07:09:05.364Z. Plan: karl-fail (https://karl.fail/) ×100, 
 | oxi | oxibrowser 0.28.0 | 229 MB |
 | browserr | browserr 1.0.2 | 97 MB |
 | kitesurf | 1c9fd88 | 635 MB |
-## Overall ranking — karl-fail
+## Browser comparison · karl-fail
 
-Equal-weight mean rank across cold total/CPU/peak RSS/startup and warm navigation/CPU/peak RSS. Lower is better; only groups that rendered are ranked.
+Compares visits that matched a same-scenario Chrome reference. Groups need a complete run and at least 80% matched visits.
+A dash marks an unavailable or ineligible measurement. Navigation p95 requires at least 20 measurements.
 
-| # | Browser | Overall | Cold | Warm |
-| --: | :-- | --: | --: | --: |
-| 1 | **obscura** | 1.43 | 1.25 | 1.67 |
-| 2 | **moli** | 2.57 | 2.50 | 2.67 |
-| 3 | **oxi** | 3.14 | 2.25 | 4.33 |
-| 4 | **webkit** | 4.14 | 4.75 | 3.33 |
-| 5 | **browserr** | 4.57 | 4.25 | 5.00 |
-| 6 | **chrome** | 5.57 | 6.00 | 5.33 |
-| 7 | **firefox** | 6.57 | 7.00 | 6.67 |
-## Final comparison — karl-fail (medians)
+### Cold visits
 
-| Browser | OK | Cold start | Cold nav | Cold total | Cold CPU | Cold RSS | Warm nav | Warm CPU | Warm RSS | Rendered |
-| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| chrome | 100/100 | 492 ms | 84 ms | 953 ms | 1940 ms | 673 MB | 66 ms | 600 ms | 659 MB | 100% |
-| firefox | 100/100 | 1274 ms | 239 ms | 2512 ms | 5365 ms | 1036 MB | 70 ms | 870 ms | 1332 MB | 100% |
-| webkit | 100/100 | 454 ms | 129 ms | 842 ms | 470 ms | 123 MB | 82 ms | 40 ms | 123 MB | 100% |
-| moli | 100/100 | 121 ms | 69 ms | 547 ms | 180 ms | 78 MB | 41 ms | 100 ms | 92 MB | 100% |
-| obscura | 100/100 | 113 ms | 87 ms | 507 ms | 70 ms | 49 MB | 45 ms | 70 ms | 78 MB | 100% |
-| oxi | 100/100 | 28 ms | 168 ms | 568 ms | 200 ms | 75 MB | 130 ms | 280 ms | 85 MB | 100% |
-| browserr | 96/100 | 171 ms | 248 ms | 807 ms | 330 ms | 144 MB | 227 ms | 80 ms | 230 MB | 96% |
-| kitesurf | 100/100 | — | — | — | — | — | 235 ms | 540 ms | 707 MB | 100% |
-### Base-stat charts
+| Browser | Recorded | OK | Matched | Nav p50 (ms) | Nav p95 (ms) | Total p50 (ms) | CPU p50 (ms) | RSS p50 (MiB) | Comparison |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | :-- |
+| chrome | 100/100 | 100/100 | 100/100 | 84 | 117 | 953 | 1940 | 673 | Eligible |
+| firefox | 100/100 | 100/100 | 100/100 | 239 | 333 | 2512 | 5365 | 1036 | Eligible |
+| webkit | 100/100 | 100/100 | 100/100 | 129 | 220 | 842 | 470 | 123 | Eligible |
+| moli | 100/100 | 100/100 | 100/100 | 69 | 97 | 547 | 180 | 78 | Eligible |
+| obscura | 100/100 | 100/100 | 100/100 | 87 | 118 | 507 | 70 | 49 | Eligible |
+| oxi | 100/100 | 100/100 | 100/100 | 168 | 243 | 568 | 200 | 75 | Eligible |
+| browserr | 100/100 | 96/100 | 96/100 | 248 | 2398 | 807 | 340 | 144 | Eligible |
 
-Charts include only runs that rendered; each point is a median.
+**Visit total p50** · lower is better
 
-**Cold navigation p50 (lower is better)**
-
-```
-chrome    ###############                               84 ms
-firefox   ##########################################    239 ms
-webkit    #######################                       129 ms
-moli      ############                                  69 ms
-obscura   ###############                               87 ms
-oxi       ##############################                168 ms
-browserr  ############################################  248 ms
+```text
+Browser   0                           | 2511.65 ms
+          +----------------------------+      p50    n  vs chrome
+obscura   |######                      |    506.8  100  0.53x
+moli      |######                      |      547  100  0.57x
+oxi       |######                      |    567.5  100  0.60x
+browserr  |#########                   |   806.85   96  0.85x
+webkit    |#########                   |    841.7  100  0.88x
+chrome    |###########                 |    952.7  100  1.00x
+firefox   |############################|  2511.65  100  2.64x
 ```
 
-**Cold total visit p50 (lower is better)**
+**Navigation p50** · lower is better
 
-```
-chrome    #################                             953 ms
-firefox   ############################################  2512 ms
-webkit    ###############                               842 ms
-moli      ##########                                    547 ms
-obscura   #########                                     507 ms
-oxi       ##########                                    568 ms
-browserr  ##############                                807 ms
-```
-
-**Cold CPU time p50 (lower is better)**
-
-```
-chrome    ################                              1940 ms
-firefox   ############################################  5365 ms
-webkit    ####                                          470 ms
-moli      #                                             180 ms
-obscura   #                                             70 ms
-oxi       ##                                            200 ms
-browserr  ###                                           330 ms
+```text
+Browser   0                           | 248.1 ms
+          +----------------------------+     p50    n  vs chrome
+moli      |########                    |    69.4  100  0.82x
+chrome    |##########                  |   84.45  100  1.00x
+obscura   |##########                  |   86.75  100  1.03x
+webkit    |###############             |  129.45  100  1.53x
+oxi       |###################         |  168.45  100  1.99x
+firefox   |########################### |  238.65  100  2.83x
+browserr  |############################|   248.1   96  2.94x
 ```
 
-**Cold peak RSS p50 (lower is better)**
+**Sampled CPU p50** · lower is better
 
-```
-chrome    #############################                 673 MB
-firefox   ############################################  1036 MB
-webkit    #####                                         123 MB
-moli      ###                                           78 MB
-obscura   ##                                            49 MB
-oxi       ###                                           75 MB
-browserr  ######                                        144 MB
-```
-
-**Warm navigation p50 (lower is better)**
-
-```
-chrome    ############                                  66 ms
-firefox   #############                                 70 ms
-webkit    ###############                               82 ms
-moli      ########                                      41 ms
-obscura   ########                                      45 ms
-oxi       ########################                      130 ms
-browserr  ###########################################   227 ms
-kitesurf  ############################################  235 ms
+```text
+Browser   0                           | 5365 ms
+          +----------------------------+    p50    n  vs chrome
+obscura   |#                           |     70  100  0.04x
+moli      |#                           |    180  100  0.09x
+oxi       |#                           |    200  100  0.10x
+browserr  |##                          |    340   96  0.18x
+webkit    |##                          |    470  100  0.24x
+chrome    |##########                  |   1940  100  1.00x
+firefox   |############################|   5365  100  2.77x
 ```
 
-**Warm CPU time p50 (lower is better)**
+**Peak RSS p50** · lower is better
 
-```
-chrome    ##############################                600 ms
-firefox   ############################################  870 ms
-webkit    ##                                            40 ms
-moli      #####                                         100 ms
-obscura   ####                                          70 ms
-oxi       ##############                                280 ms
-browserr  ####                                          80 ms
-kitesurf  ###########################                   540 ms
-```
-
-**Warm peak RSS p50 (lower is better)**
-
-```
-chrome    ######################                        659 MB
-firefox   ############################################  1332 MB
-webkit    ####                                          123 MB
-moli      ###                                           92 MB
-obscura   ###                                           78 MB
-oxi       ###                                           85 MB
-browserr  ########                                      230 MB
-kitesurf  #######################                       707 MB
+```text
+Browser   0                           | 1036 MiB
+          +----------------------------+     p50    n  vs chrome
+obscura   |#                           |    48.8  100  0.07x
+oxi       |##                          |    75.2  100  0.11x
+moli      |##                          |   77.65  100  0.12x
+webkit    |###                         |   122.7  100  0.18x
+browserr  |####                        |  143.95   96  0.21x
+chrome    |##################          |     673  100  1.00x
+firefox   |############################|    1036  100  1.54x
 ```
 
+### Warm visits
 
-## amazon-de — https://www.amazon.de/
+| Browser | Recorded | OK | Matched | Nav p50 (ms) | Nav p95 (ms) | Total p50 (ms) | CPU p50 (ms) | RSS p50 (MiB) | Comparison |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | :-- |
+| chrome | 100/100 | 100/100 | 100/100 | 66 | 87 | 345 | 600 | 659 | Eligible |
+| firefox | 100/100 | 100/100 | 100/100 | 70 | 104 | 351 | 870 | 1332 | Eligible |
+| webkit | 100/100 | 100/100 | 100/100 | 82 | 109 | 319 | 40 | 123 | Eligible |
+| moli | 100/100 | 100/100 | 100/100 | 41 | 51 | 347 | 100 | 92 | Eligible |
+| obscura | 100/100 | 100/100 | 100/100 | 45 | 69 | 324 | 70 | 78 | Eligible |
+| oxi | 100/100 | 100/100 | 100/100 | 130 | 174 | 436 | 280 | 85 | Eligible |
+| browserr | 100/100 | 100/100 | 100/100 | 227 | 243 | 462 | 80 | 230 | Eligible |
+| kitesurf | 100/100 | 100/100 | 100/100 | 235 | 356 | 665 | 540 | 707 | Eligible |
+
+**Visit total p50** · lower is better
+
+```text
+Browser   0                           | 664.55 ms
+          +----------------------------+     p50    n  vs chrome
+webkit    |#############               |  319.15  100  0.93x
+obscura   |##############              |  324.45  100  0.94x
+chrome    |###############             |   344.5  100  1.00x
+moli      |###############             |     347  100  1.01x
+firefox   |###############             |   350.5  100  1.02x
+oxi       |##################          |  436.45  100  1.27x
+browserr  |###################         |   461.7  100  1.34x
+kitesurf  |############################|  664.55  100  1.93x
+```
+
+**Navigation p50** · lower is better
+
+```text
+Browser   0                           | 234.55 ms
+          +----------------------------+     p50    n  vs chrome
+moli      |#####                       |   40.65  100  0.62x
+obscura   |#####                       |    45.3  100  0.69x
+chrome    |########                    |    65.7  100  1.00x
+firefox   |########                    |    70.4  100  1.07x
+webkit    |##########                  |    81.5  100  1.24x
+oxi       |################            |   130.4  100  1.98x
+browserr  |########################### |  227.45  100  3.46x
+kitesurf  |############################|  234.55  100  3.57x
+```
+
+**Sampled CPU p50** · lower is better
+
+```text
+Browser   0                           | 870 ms
+          +----------------------------+    p50    n  vs chrome
+webkit    |#                           |     40  100  0.07x
+obscura   |##                          |     70  100  0.12x
+browserr  |###                         |     80  100  0.13x
+moli      |###                         |    100  100  0.17x
+oxi       |#########                   |    280  100  0.47x
+kitesurf  |#################           |    540  100  0.90x
+chrome    |###################         |    600  100  1.00x
+firefox   |############################|    870  100  1.45x
+```
+
+**Peak RSS p50** · lower is better
+
+```text
+Browser   0                           | 1331.7 MiB
+          +----------------------------+     p50    n  vs chrome
+obscura   |##                          |   77.85  100  0.12x
+oxi       |##                          |   84.55  100  0.13x
+moli      |##                          |      92  100  0.14x
+webkit    |###                         |   122.5  100  0.19x
+browserr  |#####                       |   230.3  100  0.35x
+chrome    |##############              |   658.8  100  1.00x
+kitesurf  |###############             |   707.3  100  1.07x
+firefox   |############################|  1331.7  100  2.02x
+```
+
+## Browser comparison · amazon-de
+
+Compares visits that matched a same-scenario Chrome reference. Groups need a complete run and at least 80% matched visits.
+A dash marks an unavailable or ineligible measurement. Navigation p95 requires at least 20 measurements.
+
+### Cold visits
+
+| Browser | Recorded | OK | Matched | Nav p50 (ms) | Nav p95 (ms) | Total p50 (ms) | CPU p50 (ms) | RSS p50 (MiB) | Comparison |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | :-- |
+| chrome | 5/5 | 5/5 | 4/5 | 1482 | — | 3029 | 5825 | 1104 | Eligible |
+| firefox | 5/5 | 5/5 | 3/5 | — | — | — | — | — | Below 80% matched |
+| webkit | 5/5 | 5/5 | 0/5 | — | — | — | — | — | Below 80% matched |
+| moli | 5/5 | 5/5 | 0/5 | — | — | — | — | — | Below 80% matched |
+| obscura | 5/5 | 5/5 | 0/5 | — | — | — | — | — | Below 80% matched |
+| oxi | 5/5 | 5/5 | 0/5 | — | — | — | — | — | Below 80% matched |
+| browserr | 5/5 | 5/5 | 0/5 | — | — | — | — | — | Below 80% matched |
+
+**Visit total p50** · lower is better
+
+```text
+Browser  0                           | 3029.35 ms
+         +----------------------------+      p50  n  vs chrome
+chrome   |############################|  3029.35  4  1.00x
+```
+
+**Navigation p50** · lower is better
+
+```text
+Browser  0                           | 1482.4 ms
+         +----------------------------+     p50  n  vs chrome
+chrome   |############################|  1482.4  4  1.00x
+```
+
+**Sampled CPU p50** · lower is better
+
+```text
+Browser  0                           | 5825 ms
+         +----------------------------+    p50  n  vs chrome
+chrome   |############################|   5825  4  1.00x
+```
+
+**Peak RSS p50** · lower is better
+
+```text
+Browser  0                           | 1104.25 MiB
+         +----------------------------+      p50  n  vs chrome
+chrome   |############################|  1104.25  4  1.00x
+```
+
+### Warm visits
+
+| Browser | Recorded | OK | Matched | Nav p50 (ms) | Nav p95 (ms) | Total p50 (ms) | CPU p50 (ms) | RSS p50 (MiB) | Comparison |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | :-- |
+| chrome | 5/5 | 5/5 | 5/5 | 810 | — | 1380 | 2730 | 1279 | Eligible |
+| firefox | 5/5 | 5/5 | 4/5 | 803 | — | 1465 | 3835 | 1510 | Eligible |
+| webkit | 5/5 | 5/5 | 4/5 | 874 | — | 1768 | 155 | 136 | Eligible |
+| moli | 5/5 | 5/5 | 3/5 | — | — | — | — | — | Below 80% matched |
+| obscura | 5/5 | 5/5 | 1/5 | — | — | — | — | — | Below 80% matched |
+| oxi | 5/5 | 5/5 | 0/5 | — | — | — | — | — | Below 80% matched |
+| browserr | 5/5 | 5/5 | 0/5 | — | — | — | — | — | Below 80% matched |
+| kitesurf | 5/5 | 4/5 | 3/5 | — | — | — | — | — | Below 80% matched |
+
+**Visit total p50** · lower is better
+
+```text
+Browser  0                           | 1767.7 ms
+         +----------------------------+     p50  n  vs chrome
+chrome   |######################      |  1379.5  5  1.00x
+firefox  |#######################     |  1464.9  4  1.06x
+webkit   |############################|  1767.7  4  1.28x
+```
+
+**Navigation p50** · lower is better
+
+```text
+Browser  0                           | 874.2 ms
+         +----------------------------+    p50  n  vs chrome
+firefox  |##########################  |  803.3  4  0.99x
+chrome   |##########################  |  809.9  5  1.00x
+webkit   |############################|  874.2  4  1.08x
+```
+
+**Sampled CPU p50** · lower is better
+
+```text
+Browser  0                           | 3835 ms
+         +----------------------------+    p50  n  vs chrome
+webkit   |#                           |    155  4  0.06x
+chrome   |####################        |   2730  5  1.00x
+firefox  |############################|   3835  4  1.40x
+```
+
+**Peak RSS p50** · lower is better
+
+```text
+Browser  0                           | 1510 MiB
+         +----------------------------+    p50  n  vs chrome
+webkit   |###                         |  136.4  4  0.11x
+chrome   |########################    |   1279  5  1.00x
+firefox  |############################|   1510  4  1.18x
+```
+
+## Browser comparison · google-de
+
+Compares visits that matched a same-scenario Chrome reference. Groups need a complete run and at least 80% matched visits.
+A dash marks an unavailable or ineligible measurement. Navigation p95 requires at least 20 measurements.
+
+### Cold visits
+
+| Browser | Recorded | OK | Matched | Nav p50 (ms) | Nav p95 (ms) | Total p50 (ms) | CPU p50 (ms) | RSS p50 (MiB) | Comparison |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | :-- |
+| chrome | 10/10 | 10/10 | 10/10 | 538 | — | 1417 | 2685 | 738 | Eligible |
+| firefox | 10/10 | 10/10 | 10/10 | 1024 | — | 3220 | 7295 | 1155 | Eligible |
+| webkit | 10/10 | 10/10 | 10/10 | 632 | — | 1547 | 575 | 127 | Eligible |
+| moli | 10/10 | 10/10 | 10/10 | 853 | — | 1337 | 1055 | 161 | Eligible |
+| obscura | 10/10 | 10/10 | 10/10 | 809 | — | 1644 | 1250 | 130 | Eligible |
+| oxi | 10/10 | 10/10 | 10/10 | 1986 | — | 2321 | 1600 | 234 | Eligible |
+| browserr | 10/10 | 10/10 | 10/10 | 1008 | — | 1571 | 1075 | 238 | Eligible |
+
+**Visit total p50** · lower is better
+
+```text
+Browser   0                           | 3220 ms
+          +----------------------------+      p50   n  vs chrome
+moli      |############                |   1336.9  10  0.94x
+chrome    |############                |  1416.75  10  1.00x
+webkit    |#############               |  1547.25  10  1.09x
+browserr  |##############              |   1571.4  10  1.11x
+obscura   |##############              |  1643.65  10  1.16x
+oxi       |####################        |  2321.45  10  1.64x
+firefox   |############################|     3220  10  2.27x
+```
+
+**Navigation p50** · lower is better
+
+```text
+Browser   0                           | 1985.6 ms
+          +----------------------------+      p50   n  vs chrome
+chrome    |########                    |   537.55  10  1.00x
+webkit    |#########                   |    631.8  10  1.18x
+obscura   |###########                 |   808.85  10  1.50x
+moli      |############                |    852.9  10  1.59x
+browserr  |##############              |  1008.05  10  1.88x
+firefox   |##############              |   1024.1  10  1.91x
+oxi       |############################|   1985.6  10  3.69x
+```
+
+**Sampled CPU p50** · lower is better
+
+```text
+Browser   0                           | 7295 ms
+          +----------------------------+    p50   n  vs chrome
+webkit    |##                          |    575  10  0.21x
+moli      |####                        |   1055  10  0.39x
+browserr  |####                        |   1075  10  0.40x
+obscura   |#####                       |   1250  10  0.47x
+oxi       |######                      |   1600  10  0.60x
+chrome    |##########                  |   2685  10  1.00x
+firefox   |############################|   7295  10  2.72x
+```
+
+**Peak RSS p50** · lower is better
+
+```text
+Browser   0                           | 1154.55 MiB
+          +----------------------------+      p50   n  vs chrome
+webkit    |###                         |    127.4  10  0.17x
+obscura   |###                         |   130.05  10  0.18x
+moli      |####                        |   161.45  10  0.22x
+oxi       |######                      |   234.35  10  0.32x
+browserr  |######                      |    237.5  10  0.32x
+chrome    |##################          |    737.6  10  1.00x
+firefox   |############################|  1154.55  10  1.57x
+```
+
+### Warm visits
+
+| Browser | Recorded | OK | Matched | Nav p50 (ms) | Nav p95 (ms) | Total p50 (ms) | CPU p50 (ms) | RSS p50 (MiB) | Comparison |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | :-- |
+| chrome | 10/10 | 10/10 | 10/10 | 473 | — | 773 | 1330 | 744 | Eligible |
+| firefox | 10/10 | 10/10 | 10/10 | 601 | — | 910 | 1945 | 1179 | Eligible |
+| webkit | 10/10 | 10/10 | 10/10 | 449 | — | 827 | 105 | 126 | Eligible |
+| moli | 10/10 | 10/10 | 6/10 | — | — | — | — | — | Below 80% matched |
+| obscura | 10/10 | 10/10 | 10/10 | 395 | — | 1181 | 1160 | 128 | Eligible |
+| oxi | 10/10 | 10/10 | 10/10 | 1919 | — | 2143 | 1780 | 256 | Eligible |
+| browserr | 10/10 | 10/10 | 10/10 | 810 | — | 1054 | 800 | 514 | Eligible |
+| kitesurf | 10/10 | 10/10 | 0/10 | — | — | — | — | — | Below 80% matched |
+
+**Visit total p50** · lower is better
+
+```text
+Browser   0                           | 2143.3 ms
+          +----------------------------+      p50   n  vs chrome
+chrome    |##########                  |    772.9  10  1.00x
+webkit    |###########                 |   827.15  10  1.07x
+firefox   |############                |    909.8  10  1.18x
+browserr  |##############              |  1054.35  10  1.36x
+obscura   |###############             |     1181  10  1.53x
+oxi       |############################|   2143.3  10  2.77x
+```
+
+**Navigation p50** · lower is better
+
+```text
+Browser   0                           | 1918.75 ms
+          +----------------------------+      p50   n  vs chrome
+obscura   |######                      |   395.45  10  0.84x
+webkit    |#######                     |    448.6  10  0.95x
+chrome    |#######                     |   473.25  10  1.00x
+firefox   |#########                   |   601.25  10  1.27x
+browserr  |############                |    810.3  10  1.71x
+oxi       |############################|  1918.75  10  4.05x
+```
+
+**Sampled CPU p50** · lower is better
+
+```text
+Browser   0                           | 1945 ms
+          +----------------------------+    p50   n  vs chrome
+webkit    |##                          |    105  10  0.08x
+browserr  |############                |    800  10  0.60x
+obscura   |#################           |   1160  10  0.87x
+chrome    |###################         |   1330  10  1.00x
+oxi       |##########################  |   1780  10  1.34x
+firefox   |############################|   1945  10  1.46x
+```
+
+**Peak RSS p50** · lower is better
+
+```text
+Browser   0                           | 1178.6 MiB
+          +----------------------------+     p50   n  vs chrome
+webkit    |###                         |  126.05  10  0.17x
+obscura   |###                         |   127.9  10  0.17x
+oxi       |######                      |  255.75  10  0.34x
+browserr  |############                |  514.15  10  0.69x
+chrome    |##################          |  743.95  10  1.00x
+firefox   |############################|  1178.6  10  1.58x
+```
+
+## Recorded visits · amazon-de — https://www.amazon.de/
 
 ### Cold (fresh process per visit)
 
-| Browser | OK | Startup p50 | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Transfer | Render OK |
+| Browser | OK | Startup p50 | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Content-Length | DOM + text |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| chrome | 5/5 | 500 ms | 1411 ms | 1758 ms | 2974 ms | 5580 ms | 1102 MB | 157 ms | 151 | 19.58 MB | 100% |
-| firefox | 5/5 | 1126 ms | 1951 ms | 2323 ms | 3875 ms | 9530 ms | 1431 MB | 220 ms | 121 | 19.25 MB | 60% |
-| webkit | 5/5 | 412 ms | 258 ms | 425 ms | 927 ms | 430 ms | 123 MB | 22 ms | 4 | 3.1 KB | 0% |
-| moli | 5/5 | 118 ms | 147 ms | 499 ms | 633 ms | 140 ms | 89 MB | 37 ms | 5 | 3.1 KB | 0% |
-| obscura | 5/5 | 117 ms | 153 ms | 175 ms | 6576 ms | 5940 ms | 207 MB | 3513 ms | 128 | 1.51 MB | 0% |
-| oxi | 5/5 | 26 ms | 2878 ms | 3161 ms | 3176 ms | 450 ms | 103 MB | 6 ms | — | 0 B | 100% |
-| browserr | 5/5 | 183 ms | 485 ms | 2031 ms | 1023 ms | 420 ms | 142 MB | 24 ms | 2 | 0 B | 0% |
-### Warm (one process, new page per visit)
+| chrome | 5/5 | 500 ms | 1411 ms | 1758 ms | 2974 ms | 5580 ms | 1102 MiB | 157 ms | 151 | 19.58 MB | 100% |
+| firefox | 5/5 | 1126 ms | 1951 ms | 2323 ms | 3875 ms | 9530 ms | 1431 MiB | 220 ms | 121 | 19.25 MB | 60% |
+| webkit | 5/5 | 412 ms | 258 ms | 425 ms | 927 ms | 430 ms | 123 MiB | 22 ms | 4 | 3.1 KB | 0% |
+| moli | 5/5 | 118 ms | 147 ms | 499 ms | 633 ms | 140 ms | 89 MiB | 37 ms | 5 | 3.1 KB | 0% |
+| obscura | 5/5 | 117 ms | 153 ms | 175 ms | 6576 ms | 5940 ms | 207 MiB | 3513 ms | 128 | 1.51 MB | 0% |
+| oxi | 5/5 | 26 ms | 2878 ms | 3161 ms | 3176 ms | 450 ms | 103 MiB | 6 ms | — | — | 100% |
+| browserr | 5/5 | 183 ms | 485 ms | 2031 ms | 1023 ms | 420 ms | 142 MiB | 24 ms | 2 | — | 0% |
+### Warm (one session per block)
 
-| Browser | OK | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Transfer | Render OK |
+| Browser | OK | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Content-Length | DOM + text |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| chrome | 5/5 | 810 ms | 924 ms | 1380 ms | 2730 ms | 1279 MB | 310 ms | 127 | 11.11 MB | 100% |
-| firefox | 5/5 | 786 ms | 1195 ms | 1462 ms | 3360 ms | 1496 MB | 193 ms | 124 | 22.23 MB | 80% |
-| webkit | 5/5 | 832 ms | 969 ms | 1730 ms | 140 ms | 136 MB | 522 ms | 121 | 1011.9 KB | 80% |
-| moli | 5/5 | 1243 ms | 1510 ms | 1808 ms | 1750 ms | 284 MB | 220 ms | 118 | 1.16 MB | 80% |
-| obscura | 5/5 | 2396 ms | 3159 ms | 7088 ms | 6510 ms | 214 MB | 3253 ms | 123 | 1.46 MB | 80% |
-| oxi | 5/5 | 2769 ms | 2888 ms | 2976 ms | 440 ms | 110 MB | 5 ms | — | 0 B | 100% |
-| browserr | 5/5 | 231 ms | 406 ms | 466 ms | 160 ms | 165 MB | 22 ms | 2 | 0 B | 20% |
-| kitesurf | 4/5 | 2971 ms | 4574 ms | 6465 ms | 7110 ms | 912 MB | 1908 ms | 118 | 1.01 MB | 75% |
+| chrome | 5/5 | 810 ms | 924 ms | 1380 ms | 2730 ms | 1279 MiB | 310 ms | 127 | 11.11 MB | 100% |
+| firefox | 5/5 | 786 ms | 1195 ms | 1462 ms | 3360 ms | 1496 MiB | 193 ms | 124 | 22.23 MB | 80% |
+| webkit | 5/5 | 832 ms | 969 ms | 1730 ms | 140 ms | 136 MiB | 522 ms | 121 | 1011.9 KB | 80% |
+| moli | 5/5 | 1243 ms | 1510 ms | 1808 ms | 1750 ms | 284 MiB | 220 ms | 118 | 1.16 MB | 80% |
+| obscura | 5/5 | 2396 ms | 3159 ms | 7088 ms | 6510 ms | 214 MiB | 3253 ms | 123 | 1.46 MB | 80% |
+| oxi | 5/5 | 2769 ms | 2888 ms | 2976 ms | 440 ms | 110 MiB | 5 ms | — | — | 100% |
+| browserr | 5/5 | 231 ms | 406 ms | 466 ms | 160 ms | 165 MiB | 22 ms | 2 | — | 20% |
+| kitesurf | 4/5 | 2971 ms | 4574 ms | 6465 ms | 7110 ms | 912 MiB | 1908 ms | 118 | 1.01 MB | 75% |
 
-## google-de — https://www.google.de/
+## Recorded visits · google-de — https://www.google.de/
 
 ### Cold (fresh process per visit)
 
-| Browser | OK | Startup p50 | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Transfer | Render OK |
+| Browser | OK | Startup p50 | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Content-Length | DOM + text |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| chrome | 10/10 | 529 ms | 538 ms | 673 ms | 1417 ms | 2685 ms | 738 MB | 78 ms | 35 | 1.12 MB | 100% |
-| firefox | 10/10 | 1358 ms | 1024 ms | 1113 ms | 3220 ms | 7295 ms | 1155 MB | 119 ms | 40 | 1.24 MB | 100% |
-| webkit | 10/10 | 484 ms | 632 ms | 772 ms | 1547 ms | 575 ms | 127 MB | 168 ms | 35 | 1.19 MB | 100% |
-| moli | 10/10 | 125 ms | 853 ms | 1028 ms | 1337 ms | 1055 ms | 161 MB | 120 ms | 44 | 2.14 MB | 100% |
-| obscura | 10/10 | 113 ms | 809 ms | 910 ms | 1644 ms | 1250 ms | 130 MB | 341 ms | 18 | 1.05 MB | 100% |
-| oxi | 10/10 | 27 ms | 1986 ms | 2234 ms | 2321 ms | 1600 ms | 234 MB | 11 ms | — | 0 B | 100% |
-| browserr | 10/10 | 177 ms | 1008 ms | 2852 ms | 1571 ms | 1075 ms | 238 MB | 37 ms | 55 | 0 B | 100% |
-### Warm (one process, new page per visit)
+| chrome | 10/10 | 529 ms | 538 ms | 673 ms | 1417 ms | 2685 ms | 738 MiB | 78 ms | 35 | 1.12 MB | 100% |
+| firefox | 10/10 | 1358 ms | 1024 ms | 1113 ms | 3220 ms | 7295 ms | 1155 MiB | 119 ms | 40 | 1.24 MB | 100% |
+| webkit | 10/10 | 484 ms | 632 ms | 772 ms | 1547 ms | 575 ms | 127 MiB | 168 ms | 35 | 1.19 MB | 100% |
+| moli | 10/10 | 125 ms | 853 ms | 1028 ms | 1337 ms | 1055 ms | 161 MiB | 120 ms | 44 | 2.14 MB | 100% |
+| obscura | 10/10 | 113 ms | 809 ms | 910 ms | 1644 ms | 1250 ms | 130 MiB | 341 ms | 18 | 1.05 MB | 100% |
+| oxi | 10/10 | 27 ms | 1986 ms | 2234 ms | 2321 ms | 1600 ms | 234 MiB | 11 ms | — | — | 100% |
+| browserr | 10/10 | 177 ms | 1008 ms | 2852 ms | 1571 ms | 1075 ms | 238 MiB | 37 ms | 55 | — | 100% |
+### Warm (one session per block)
 
-| Browser | OK | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Transfer | Render OK |
+| Browser | OK | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Content-Length | DOM + text |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| chrome | 10/10 | 473 ms | 525 ms | 773 ms | 1330 ms | 744 MB | 77 ms | 33 | 1.12 MB | 100% |
-| firefox | 10/10 | 601 ms | 913 ms | 910 ms | 1945 ms | 1179 MB | 80 ms | 41 | 1.28 MB | 100% |
-| webkit | 10/10 | 449 ms | 595 ms | 827 ms | 105 ms | 126 MB | 155 ms | 36 | 1.24 MB | 100% |
-| moli | 10/10 | 750 ms | 832 ms | 1112 ms | 1015 ms | 195 MB | 121 ms | 48 | 2.23 MB | 100% |
-| obscura | 10/10 | 395 ms | 628 ms | 1181 ms | 1160 ms | 128 MB | 393 ms | 21 | 1.08 MB | 100% |
-| oxi | 10/10 | 1919 ms | 2121 ms | 2143 ms | 1780 ms | 256 MB | 10 ms | — | 0 B | 100% |
-| browserr | 10/10 | 810 ms | 960 ms | 1054 ms | 800 ms | 514 MB | 39 ms | 61 | 0 B | 100% |
-| kitesurf | 10/10 | 1402 ms | 1846 ms | 2423 ms | 2795 ms | 914 MB | 279 ms | 29 | 1.28 MB | 100% |
+| chrome | 10/10 | 473 ms | 525 ms | 773 ms | 1330 ms | 744 MiB | 77 ms | 33 | 1.12 MB | 100% |
+| firefox | 10/10 | 601 ms | 913 ms | 910 ms | 1945 ms | 1179 MiB | 80 ms | 41 | 1.28 MB | 100% |
+| webkit | 10/10 | 449 ms | 595 ms | 827 ms | 105 ms | 126 MiB | 155 ms | 36 | 1.24 MB | 100% |
+| moli | 10/10 | 750 ms | 832 ms | 1112 ms | 1015 ms | 195 MiB | 121 ms | 48 | 2.23 MB | 100% |
+| obscura | 10/10 | 395 ms | 628 ms | 1181 ms | 1160 ms | 128 MiB | 393 ms | 21 | 1.08 MB | 100% |
+| oxi | 10/10 | 1919 ms | 2121 ms | 2143 ms | 1780 ms | 256 MiB | 10 ms | — | — | 100% |
+| browserr | 10/10 | 810 ms | 960 ms | 1054 ms | 800 ms | 514 MiB | 39 ms | 61 | — | 100% |
+| kitesurf | 10/10 | 1402 ms | 1846 ms | 2423 ms | 2795 ms | 914 MiB | 279 ms | 29 | 1.28 MB | 100% |
 
-## karl-fail — https://karl.fail/
+## Recorded visits · karl-fail — https://karl.fail/
 
 ### Cold (fresh process per visit)
 
-| Browser | OK | Startup p50 | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Transfer | Render OK |
+| Browser | OK | Startup p50 | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Content-Length | DOM + text |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| chrome | 100/100 | 492 ms | 84 ms | 117 ms | 953 ms | 1940 ms | 673 MB | 62 ms | 9 | 37.9 KB | 100% |
-| firefox | 100/100 | 1274 ms | 239 ms | 333 ms | 2512 ms | 5365 ms | 1036 MB | 117 ms | 5 | 20.0 KB | 100% |
-| webkit | 100/100 | 454 ms | 129 ms | 220 ms | 842 ms | 470 ms | 123 MB | 31 ms | 6 | 25.9 KB | 100% |
-| moli | 100/100 | 121 ms | 69 ms | 97 ms | 547 ms | 180 ms | 78 MB | 59 ms | 7 | 0 B | 100% |
-| obscura | 100/100 | 113 ms | 87 ms | 118 ms | 507 ms | 70 ms | 49 MB | 49 ms | 9 | 52.5 KB | 100% |
-| oxi | 100/100 | 28 ms | 168 ms | 243 ms | 568 ms | 200 ms | 75 MB | 98 ms | — | 0 B | 100% |
-| browserr | 96/100 | 171 ms | 248 ms | 2398 ms | 807 ms | 330 ms | 144 MB | 25 ms | 0 | 0 B | 100% |
-### Warm (one process, new page per visit)
+| chrome | 100/100 | 492 ms | 84 ms | 117 ms | 953 ms | 1940 ms | 673 MiB | 62 ms | 9 | 37.9 KB | 100% |
+| firefox | 100/100 | 1274 ms | 239 ms | 333 ms | 2512 ms | 5365 ms | 1036 MiB | 117 ms | 5 | 20.0 KB | 100% |
+| webkit | 100/100 | 454 ms | 129 ms | 220 ms | 842 ms | 470 ms | 123 MiB | 31 ms | 6 | 25.9 KB | 100% |
+| moli | 100/100 | 121 ms | 69 ms | 97 ms | 547 ms | 180 ms | 78 MiB | 59 ms | 7 | — | 100% |
+| obscura | 100/100 | 113 ms | 87 ms | 118 ms | 507 ms | 70 ms | 49 MiB | 49 ms | 9 | 52.5 KB | 100% |
+| oxi | 100/100 | 28 ms | 168 ms | 243 ms | 568 ms | 200 ms | 75 MiB | 98 ms | — | — | 100% |
+| browserr | 96/100 | 171 ms | 248 ms | 2398 ms | 807 ms | 330 ms | 144 MiB | 25 ms | 0 | — | 100% |
+### Warm (one session per block)
 
-| Browser | OK | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Transfer | Render OK |
+| Browser | OK | Nav p50 | Nav p95 | Total p50 | CPU p50 | Peak RSS p50 | Screenshot p50 | Requests | Content-Length | DOM + text |
 | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
-| chrome | 100/100 | 66 ms | 87 ms | 345 ms | 600 ms | 659 MB | 60 ms | 9 | 37.9 KB | 100% |
-| firefox | 100/100 | 70 ms | 104 ms | 351 ms | 870 ms | 1332 MB | 66 ms | 5 | 20.0 KB | 100% |
-| webkit | 100/100 | 82 ms | 109 ms | 319 ms | 40 ms | 123 MB | 27 ms | 6 | 25.9 KB | 100% |
-| moli | 100/100 | 41 ms | 51 ms | 347 ms | 100 ms | 92 MB | 45 ms | 7 | 0 B | 100% |
-| obscura | 100/100 | 45 ms | 69 ms | 324 ms | 70 ms | 78 MB | 49 ms | 9 | 52.5 KB | 100% |
-| oxi | 100/100 | 130 ms | 174 ms | 436 ms | 280 ms | 85 MB | 99 ms | — | 0 B | 100% |
-| browserr | 100/100 | 227 ms | 243 ms | 462 ms | 80 ms | 230 MB | 23 ms | 0 | 0 B | 100% |
-| kitesurf | 100/100 | 235 ms | 356 ms | 665 ms | 540 ms | 707 MB | 179 ms | 9 | 52.5 KB | 100% |
+| chrome | 100/100 | 66 ms | 87 ms | 345 ms | 600 ms | 659 MiB | 60 ms | 9 | 37.9 KB | 100% |
+| firefox | 100/100 | 70 ms | 104 ms | 351 ms | 870 ms | 1332 MiB | 66 ms | 5 | 20.0 KB | 100% |
+| webkit | 100/100 | 82 ms | 109 ms | 319 ms | 40 ms | 123 MiB | 27 ms | 6 | 25.9 KB | 100% |
+| moli | 100/100 | 41 ms | 51 ms | 347 ms | 100 ms | 92 MiB | 45 ms | 7 | — | 100% |
+| obscura | 100/100 | 45 ms | 69 ms | 324 ms | 70 ms | 78 MiB | 49 ms | 9 | 52.5 KB | 100% |
+| oxi | 100/100 | 130 ms | 174 ms | 436 ms | 280 ms | 85 MiB | 99 ms | — | — | 100% |
+| browserr | 100/100 | 227 ms | 243 ms | 462 ms | 80 ms | 230 MiB | 23 ms | 0 | — | 100% |
+| kitesurf | 100/100 | 235 ms | 356 ms | 665 ms | 540 ms | 707 MiB | 179 ms | 9 | 52.5 KB | 100% |
 
 ## Capability matrix
 
 | Browser | Screenshot | Per-visit network | Performance API | Playwright API | Protocol |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| chrome | yes | yes | yes | yes (channel chrome) | Playwright |
-| firefox | yes | yes | yes | yes (Playwright Firefox) | Playwright |
-| webkit | yes | yes | yes | yes (Playwright WebKit) | Playwright |
-| moli | yes | yes | yes | yes (CDP) | CDP |
-| obscura | yes | yes | no | yes (CDP) | CDP |
-| oxi | yes | HAR via `fetch` only | no | no (incomplete CDP; CLI session) | CLI session |
-| browserr | yes | yes | yes | no (native Python SDK) | native driver socket |
-| kitesurf | yes | yes | yes | yes (CDP WebSocket) | CDP WebSocket |
+| chrome | yes | Observed | yes | yes (channel chrome) | Playwright |
+| firefox | yes | Observed | yes | yes (Playwright Firefox) | Playwright |
+| webkit | yes | Observed | yes | yes (Playwright WebKit) | Playwright |
+| moli | yes | Observed | yes | yes (CDP) | CDP |
+| obscura | yes | Observed | no | yes (CDP) | CDP |
+| oxi | yes | Separate HAR probe only | no | no (incomplete CDP; CLI session) | CLI session |
+| browserr | yes | Fetch/XHR only | yes | no (native Python SDK) | native driver socket |
+| kitesurf | yes | Observed | yes | yes (CDP WebSocket) | CDP WebSocket |
 ## Detailed distributions
+
+These distributions include all recorded measurements, including incomplete visits. Tail percentiles with few observations are descriptive only.
 
 ### amazon-de / chrome / cold — 5/5 ok
 
@@ -248,7 +527,7 @@ kitesurf  #######################                       707 MB
 | Peak RSS | 5 | 909.2 | 1101.8 | 1140.2 | 1151.4 | 1162.6 | 1044.8 | 99.5 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 5 | 88 | 151 | 158 | 160 | 162 | 140 | 27 |
-| Transferred | 5 | 1650088 | 20530916 | 34354825 | 38909558 | 43464291 | 20011664 | 13619535 |
+| Observed Content-Length | 5 | 1650088 | 20530916 | 34354825 | 38909558 | 43464291 | 20011664 | 13619535 |
 | DOM elements | 5 | 1425 | 2392 | 2440 | 2454 | 2469 | 2098 | 412 |
 | Text chars | 5 | 5105 | 8438 | 11117 | 11151 | 11184 | 8667 | 2270 |
 | LCP | 5 | 668.0 | 768.0 | 853.6 | 868.8 | 884.0 | 774.4 | 71.3 |
@@ -268,12 +547,12 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 5 | 956.0 | 1279.0 | 1280.6 | 1280.8 | 1281.1 | 1208.4 | 126.9 |
 | Idle RSS | 5 | 274.0 | 956.0 | 1282.0 | 1282.8 | 1283.7 | 934.9 | 368.9 |
 | Requests | 5 | 118 | 127 | 128 | 129 | 129 | 125 | 4 |
-| Transferred | 5 | 1729171 | 11644962 | 12926282 | 13353387 | 13780493 | 8156210 | 5204032 |
+| Observed Content-Length | 5 | 1729171 | 11644962 | 12926282 | 13353387 | 13780493 | 8156210 | 5204032 |
 | DOM elements | 5 | 1385 | 1707 | 1842 | 1857 | 1873 | 1688 | 166 |
 | Text chars | 5 | 4349 | 5155 | 7371 | 7389 | 7406 | 5740 | 1353 |
 | LCP | 5 | 408.0 | 592.0 | 658.4 | 675.2 | 692.0 | 545.6 | 109.8 |
 | PNG size | 5 | 670968 | 800986 | 802684 | 802956 | 803228 | 774610 | 51878 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistency 40% · dHash distance to Chrome 14/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistency 40% · dHash distance to Chrome 0/64.
 
 ### amazon-de / firefox / cold — 5/5 ok
 
@@ -288,7 +567,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 5 | 1050.9 | 1431.0 | 1480.3 | 1489.5 | 1498.7 | 1300.5 | 197.6 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 5 | 4 | 121 | 150 | 150 | 151 | 86 | 67 |
-| Transferred | 5 | 3216 | 20184572 | 24834087 | 26317995 | 27801904 | 13675054 | 11495808 |
+| Observed Content-Length | 5 | 3216 | 20184572 | 24834087 | 26317995 | 27801904 | 13675054 | 11495808 |
 | DOM elements | 5 | 12 | 1805 | 2215 | 2292 | 2369 | 1237 | 1016 |
 | Text chars | 5 | 0 | 6503 | 8055 | 8404 | 8753 | 4453 | 3712 |
 | LCP | 3 | 645.0 | 674.0 | 734.8 | 742.4 | 750.0 | 689.7 | 44.3 |
@@ -308,12 +587,12 @@ Render: non-blank 60% · complete DOM+text 60% · 1280x800 · frame consistency 
 | Peak RSS | 5 | 1043.3 | 1496.3 | 1568.9 | 1583.9 | 1599.0 | 1408.2 | 195.7 |
 | Idle RSS | 5 | 614.2 | 1384.0 | 1514.5 | 1520.5 | 1526.6 | 1215.7 | 343.7 |
 | Requests | 5 | 4 | 124 | 131 | 133 | 134 | 97 | 48 |
-| Transferred | 5 | 2776 | 23308823 | 23754148 | 23783074 | 23811999 | 17594325 | 9141450 |
+| Observed Content-Length | 5 | 2776 | 23308823 | 23754148 | 23783074 | 23811999 | 17594325 | 9141450 |
 | DOM elements | 5 | 12 | 1830 | 2229 | 2284 | 2340 | 1574 | 816 |
 | Text chars | 5 | 0 | 3927 | 6619 | 6759 | 6899 | 4083 | 2433 |
 | LCP | 4 | 378.0 | 472.5 | 707.7 | 743.9 | 780.0 | 525.8 | 158.9 |
 | PNG size | 5 | 5782 | 1121390 | 1124255 | 1124331 | 1124407 | 899244 | 446734 |
-Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 20% · dHash distance to Chrome 14/64.
+Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 20% · dHash distance to Chrome 20/64.
 
 ### amazon-de / webkit / cold — 5/5 ok
 
@@ -328,7 +607,7 @@ Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 
 | Peak RSS | 5 | 121.1 | 122.8 | 123.2 | 123.3 | 123.3 | 122.5 | 0.8 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 0 |
-| Transferred | 5 | 2776 | 3216 | 3216 | 3216 | 3216 | 3040 | 216 |
+| Observed Content-Length | 5 | 2776 | 3216 | 3216 | 3216 | 3216 | 3040 | 216 |
 | DOM elements | 5 | 12 | 12 | 12 | 12 | 12 | 12 | 0 |
 | Text chars | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -348,12 +627,12 @@ Render: non-blank 0% · complete DOM+text 0% · 1280x800 · frame consistency 10
 | Peak RSS | 5 | 123.4 | 136.3 | 137.3 | 137.5 | 137.8 | 132.7 | 5.5 |
 | Idle RSS | 5 | 91.8 | 135.9 | 136.6 | 136.8 | 137.0 | 124.8 | 17.3 |
 | Requests | 5 | 4 | 121 | 127 | 129 | 130 | 97 | 47 |
-| Transferred | 5 | 3216 | 1036193 | 1229401 | 1286545 | 1343688 | 881562 | 457676 |
+| Observed Content-Length | 5 | 3216 | 1036193 | 1229401 | 1286545 | 1343688 | 881562 | 457676 |
 | DOM elements | 5 | 12 | 1537 | 1726 | 1783 | 1839 | 1275 | 646 |
 | Text chars | 5 | 0 | 6416 | 8635 | 8722 | 8809 | 5922 | 3152 |
 | LCP | 4 | 420.0 | 604.0 | 682.8 | 689.4 | 696.0 | 581.0 | 105.8 |
 | PNG size | 5 | 19742 | 689379 | 693870 | 695345 | 696820 | 556002 | 268158 |
-Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 60% · dHash distance to Chrome 10/64.
+Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 60% · dHash distance to Chrome 14/64.
 
 ### amazon-de / moli / cold — 5/5 ok
 
@@ -368,7 +647,7 @@ Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 
 | Peak RSS | 5 | 88.5 | 89.0 | 96.6 | 96.9 | 97.2 | 91.9 | 3.8 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 0 |
-| Transferred | 5 | 3212 | 3212 | 3212 | 3212 | 3212 | 3212 | 0 |
+| Observed Content-Length | 5 | 3212 | 3212 | 3212 | 3212 | 3212 | 3212 | 0 |
 | DOM elements | 2 | 12 | 12 | 12 | 12 | 12 | 12 | 0 |
 | Text chars | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -388,12 +667,12 @@ Render: non-blank 0% · complete DOM+text 0% · 1280x800 · frame consistency 10
 | Peak RSS | 5 | 90.6 | 284.4 | 326.9 | 327.1 | 327.3 | 256.9 | 87.4 |
 | Idle RSS | 5 | 44.5 | 255.8 | 313.0 | 322.7 | 332.4 | 202.6 | 111.8 |
 | Requests | 5 | 5 | 118 | 145 | 148 | 150 | 100 | 52 |
-| Transferred | 5 | 3212 | 1212436 | 1297747 | 1323215 | 1348682 | 995062 | 499025 |
+| Observed Content-Length | 5 | 3212 | 1212436 | 1297747 | 1323215 | 1348682 | 995062 | 499025 |
 | DOM elements | 5 | 12 | 1542 | 1762 | 1814 | 1866 | 1280 | 654 |
 | Text chars | 5 | 0 | 3523 | 4123 | 4130 | 4137 | 2694 | 1612 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 5 | 5887 | 253099 | 262961 | 263038 | 263115 | 207586 | 100945 |
-Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 60% · dHash distance to Chrome 11/64.
+Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 60% · dHash distance to Chrome 21/64.
 
 ### amazon-de / obscura / cold — 5/5 ok
 
@@ -408,7 +687,7 @@ Render: non-blank 80% · complete DOM+text 80% · 1280x800 · frame consistency 
 | Peak RSS | 5 | 202.3 | 206.5 | 210.0 | 210.8 | 211.6 | 206.7 | 3.0 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 5 | 120 | 128 | 130 | 131 | 132 | 127 | 4 |
-| Transferred | 5 | 1436250 | 1586413 | 1702251 | 1703488 | 1704725 | 1576768 | 114164 |
+| Observed Content-Length | 5 | 1436250 | 1586413 | 1702251 | 1703488 | 1704725 | 1576768 | 114164 |
 | DOM elements | 0 | — | — | — | — | — | — | — |
 | Text chars | 0 | — | — | — | — | — | — | — |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -428,12 +707,12 @@ Render: non-blank 100% · complete DOM+text 0% · 1280x800 · frame consistency 
 | Peak RSS | 5 | 205.6 | 214.1 | 228.1 | 229.8 | 231.4 | 217.1 | 9.1 |
 | Idle RSS | 5 | 21.7 | 198.5 | 228.0 | 229.7 | 231.4 | 174.3 | 77.5 |
 | Requests | 5 | 120 | 123 | 157 | 167 | 178 | 133 | 22 |
-| Transferred | 5 | 1475378 | 1531527 | 1683080 | 1731178 | 1779275 | 1563264 | 110600 |
+| Observed Content-Length | 5 | 1475378 | 1531527 | 1683080 | 1731178 | 1779275 | 1563264 | 110600 |
 | DOM elements | 4 | 900 | 1173 | 1487 | 1554 | 1621 | 1217 | 259 |
 | Text chars | 4 | 3352 | 3531 | 4084 | 4198 | 4311 | 3681 | 371 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 5 | 523350 | 528417 | 588895 | 608874 | 628854 | 547598 | 40679 |
-Render: non-blank 100% · complete DOM+text 80% · 1280x800 · frame consistency 60% · dHash distance to Chrome 18/64.
+Render: non-blank 100% · complete DOM+text 80% · 1280x800 · frame consistency 60% · dHash distance to Chrome 12/64.
 
 ### amazon-de / oxi / cold — 5/5 ok
 
@@ -448,12 +727,12 @@ Render: non-blank 100% · complete DOM+text 80% · 1280x800 · frame consistency
 | Peak RSS | 5 | 103.0 | 103.4 | 103.9 | 104.0 | 104.0 | 103.5 | 0.4 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 0 | — | — | — | — | — | — | — |
-| Transferred | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 5 | 13 | 13 | 13 | 13 | 13 | 13 | 0 |
 | Text chars | 5 | 666 | 666 | 666 | 666 | 666 | 666 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 5 | 16498 | 16498 | 16498 | 16498 | 16498 | 16498 | 0 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x108 · frame consistency 100% · dHash distance to Chrome 20/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x108 · frame consistency 100% · dHash distance to Chrome —/64.
 
 ### amazon-de / oxi / warm — 5/5 ok
 
@@ -468,12 +747,12 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x108 · frame consistenc
 | Peak RSS | 5 | 106.2 | 110.3 | 112.2 | 112.3 | 112.3 | 110.2 | 2.2 |
 | Idle RSS | 5 | 23.0 | 110.0 | 111.1 | 111.3 | 111.6 | 92.3 | 34.7 |
 | Requests | 0 | — | — | — | — | — | — | — |
-| Transferred | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 5 | 13 | 13 | 13 | 13 | 13 | 13 | 0 |
 | Text chars | 5 | 666 | 666 | 666 | 666 | 666 | 666 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 5 | 16498 | 16498 | 16498 | 16498 | 16498 | 16498 | 0 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x108 · frame consistency 100% · dHash distance to Chrome 20/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x108 · frame consistency 100% · dHash distance to Chrome —/64.
 
 ### amazon-de / browserr / cold — 5/5 ok
 
@@ -488,7 +767,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x108 · frame consistenc
 | Peak RSS | 5 | 140.6 | 141.5 | 142.2 | 142.2 | 142.2 | 141.4 | 0.7 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 5 | 2 | 2 | 2 | 2 | 2 | 2 | 0 |
-| Transferred | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 5 | 12 | 12 | 12 | 12 | 12 | 12 | 0 |
 | Text chars | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -508,12 +787,12 @@ Render: non-blank 0% · complete DOM+text 0% · 1280x800 · frame consistency 10
 | Peak RSS | 5 | 138.8 | 165.3 | 190.0 | 192.2 | 194.5 | 167.3 | 19.8 |
 | Idle RSS | 5 | 81.8 | 154.9 | 176.1 | 179.7 | 183.3 | 144.8 | 34.7 |
 | Requests | 5 | 0 | 2 | 2 | 2 | 2 | 2 | 1 |
-| Transferred | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 5 | 12 | 12 | 13 | 13 | 13 | 12 | 0 |
 | Text chars | 5 | 0 | 0 | 42 | 56 | 70 | 14 | 28 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 5 | 5884 | 5884 | 9710 | 10986 | 12261 | 7159 | 2551 |
-Render: non-blank 20% · complete DOM+text 20% · 1280x800 · frame consistency 100% · dHash distance to Chrome 24/64.
+Render: non-blank 20% · complete DOM+text 20% · 1280x800 · frame consistency 100% · dHash distance to Chrome 22/64.
 
 ### amazon-de / kitesurf / warm — 4/5 ok
 
@@ -528,12 +807,12 @@ Render: non-blank 20% · complete DOM+text 20% · 1280x800 · frame consistency 
 | Peak RSS | 5 | 877.7 | 911.9 | 1057.0 | 1091.8 | 1126.7 | 950.0 | 92.3 |
 | Idle RSS | 5 | 574.2 | 877.7 | 936.2 | 944.3 | 952.4 | 835.7 | 134.4 |
 | Requests | 5 | 5 | 118 | 119 | 120 | 120 | 94 | 45 |
-| Transferred | 5 | 3126 | 1054098 | 1226441 | 1283832 | 1341223 | 884663 | 458348 |
+| Observed Content-Length | 5 | 3126 | 1054098 | 1226441 | 1283832 | 1341223 | 884663 | 458348 |
 | DOM elements | 5 | 12 | 1771 | 2085 | 2190 | 2294 | 1524 | 783 |
 | Text chars | 5 | 0 | 6753 | 8459 | 8954 | 9449 | 5985 | 3161 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 4 | 19648 | 569633 | 614158 | 623241 | 632323 | 447809 | 248525 |
-Render: non-blank 75% · complete DOM+text 75% · 1280x720 · frame consistency 25% · dHash distance to Chrome 14/64.
+Render: non-blank 75% · complete DOM+text 75% · 1280x720 · frame consistency 25% · dHash distance to Chrome —/64.
 
 Top errors:
 - 1× `page.screenshot: Timeout 20000ms exceeded.`
@@ -551,7 +830,7 @@ Top errors:
 | Peak RSS | 10 | 723.0 | 737.6 | 742.4 | 742.6 | 742.8 | 736.1 | 6.0 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 10 | 34 | 35 | 36 | 36 | 36 | 35 | 1 |
-| Transferred | 10 | 1170833 | 1176115 | 1187786 | 1221132 | 1254478 | 1183949 | 23642 |
+| Observed Content-Length | 10 | 1170833 | 1176115 | 1187786 | 1221132 | 1254478 | 1183949 | 23642 |
 | DOM elements | 10 | 511 | 515 | 518 | 518 | 518 | 515 | 3 |
 | Text chars | 10 | 1955 | 1955 | 1955 | 1955 | 1955 | 1955 | 0 |
 | LCP | 10 | 240.0 | 256.0 | 325.6 | 332.8 | 340.0 | 268.8 | 32.6 |
@@ -571,7 +850,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 736.2 | 744.0 | 748.2 | 748.5 | 748.8 | 743.1 | 4.5 |
 | Idle RSS | 10 | 274.5 | 738.1 | 747.2 | 748.0 | 748.8 | 622.4 | 162.8 |
 | Requests | 10 | 32 | 33 | 33 | 34 | 34 | 33 | 1 |
-| Transferred | 10 | 1171360 | 1175225 | 1178236 | 1178714 | 1179191 | 1175250 | 2834 |
+| Observed Content-Length | 10 | 1171360 | 1175225 | 1178236 | 1178714 | 1179191 | 1175250 | 2834 |
 | DOM elements | 10 | 512 | 513 | 513 | 513 | 513 | 513 | 1 |
 | Text chars | 10 | 1955 | 1955 | 1955 | 1955 | 1955 | 1955 | 0 |
 | LCP | 10 | 184.0 | 204.0 | 262.0 | 271.0 | 280.0 | 213.6 | 29.4 |
@@ -591,7 +870,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 1094.0 | 1154.5 | 1167.3 | 1167.9 | 1168.5 | 1147.2 | 22.5 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 10 | 36 | 40 | 44 | 47 | 51 | 41 | 4 |
-| Transferred | 10 | 1172574 | 1302717 | 1372823 | 1375429 | 1378034 | 1304419 | 52648 |
+| Observed Content-Length | 10 | 1172574 | 1302717 | 1372823 | 1375429 | 1378034 | 1304419 | 52648 |
 | DOM elements | 10 | 531 | 651 | 656 | 658 | 660 | 631 | 37 |
 | Text chars | 10 | 1997 | 1997 | 2004 | 2036 | 2067 | 2004 | 21 |
 | LCP | 10 | 440.0 | 465.5 | 561.5 | 581.8 | 602.0 | 492.4 | 51.7 |
@@ -611,7 +890,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 1050.0 | 1178.6 | 1218.3 | 1219.6 | 1220.9 | 1156.8 | 59.7 |
 | Idle RSS | 10 | 546.4 | 1136.5 | 1210.1 | 1215.5 | 1220.9 | 1056.3 | 205.5 |
 | Requests | 10 | 39 | 41 | 41 | 41 | 41 | 41 | 1 |
-| Transferred | 10 | 1303049 | 1345068 | 1348523 | 1349969 | 1351415 | 1341631 | 13070 |
+| Observed Content-Length | 10 | 1303049 | 1345068 | 1348523 | 1349969 | 1351415 | 1341631 | 13070 |
 | DOM elements | 10 | 654 | 681 | 682 | 682 | 682 | 678 | 8 |
 | Text chars | 10 | 1997 | 1997 | 1997 | 1997 | 1997 | 1997 | 0 |
 | LCP | 10 | 205.0 | 332.5 | 525.1 | 539.0 | 553.0 | 359.9 | 111.3 |
@@ -631,7 +910,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 120.1 | 127.4 | 131.1 | 131.1 | 131.1 | 126.9 | 3.2 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 10 | 30 | 35 | 38 | 38 | 38 | 34 | 3 |
-| Transferred | 10 | 1213461 | 1243500 | 1263301 | 1273023 | 1282745 | 1239144 | 22188 |
+| Observed Content-Length | 10 | 1213461 | 1243500 | 1263301 | 1273023 | 1282745 | 1239144 | 22188 |
 | DOM elements | 10 | 586 | 610 | 623 | 636 | 649 | 609 | 18 |
 | Text chars | 10 | 1966 | 1966 | 1966 | 1966 | 1966 | 1966 | 0 |
 | LCP | 9 | 520.0 | 628.0 | 675.2 | 681.6 | 688.0 | 613.3 | 55.0 |
@@ -651,7 +930,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 123.4 | 126.0 | 130.5 | 130.5 | 130.5 | 126.8 | 2.5 |
 | Idle RSS | 10 | 91.7 | 125.0 | 129.9 | 130.2 | 130.5 | 122.4 | 10.7 |
 | Requests | 10 | 31 | 36 | 37 | 37 | 37 | 35 | 2 |
-| Transferred | 10 | 1258525 | 1303181 | 1306404 | 1306820 | 1307237 | 1291885 | 16940 |
+| Observed Content-Length | 10 | 1258525 | 1303181 | 1306404 | 1306820 | 1307237 | 1291885 | 16940 |
 | DOM elements | 10 | 630 | 633 | 673 | 675 | 676 | 646 | 19 |
 | Text chars | 10 | 1966 | 1966 | 1966 | 1966 | 1966 | 1966 | 0 |
 | LCP | 10 | 272.0 | 394.0 | 524.8 | 564.4 | 604.0 | 415.6 | 90.0 |
@@ -671,7 +950,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 151.6 | 161.4 | 165.6 | 167.6 | 169.6 | 160.0 | 5.6 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 10 | 42 | 44 | 49 | 49 | 49 | 45 | 3 |
-| Transferred | 10 | 2175768 | 2239647 | 2365320 | 2368468 | 2371617 | 2255979 | 72243 |
+| Observed Content-Length | 10 | 2175768 | 2239647 | 2365320 | 2368468 | 2371617 | 2255979 | 72243 |
 | DOM elements | 10 | 502 | 617 | 652 | 663 | 673 | 617 | 43 |
 | Text chars | 10 | 1952 | 1964 | 1971 | 2003 | 2034 | 1966 | 23 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -691,7 +970,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 165.4 | 194.6 | 198.7 | 199.3 | 199.9 | 191.6 | 9.7 |
 | Idle RSS | 10 | 44.4 | 187.3 | 195.5 | 197.0 | 198.4 | 173.0 | 43.7 |
 | Requests | 10 | 47 | 48 | 50 | 51 | 52 | 49 | 1 |
-| Transferred | 10 | 2242040 | 2340072 | 2354606 | 2387162 | 2419718 | 2330725 | 44143 |
+| Observed Content-Length | 10 | 2242040 | 2340072 | 2354606 | 2387162 | 2419718 | 2330725 | 44143 |
 | DOM elements | 10 | 615 | 643 | 643 | 644 | 644 | 640 | 8 |
 | Text chars | 10 | 28 | 1952 | 1964 | 1964 | 1964 | 1223 | 900 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -711,7 +990,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 112.1 | 130.1 | 135.4 | 135.6 | 135.9 | 129.0 | 6.4 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 10 | 17 | 18 | 19 | 20 | 21 | 18 | 1 |
-| Transferred | 10 | 1104838 | 1104838 | 1104838 | 1104838 | 1104838 | 1104838 | 0 |
+| Observed Content-Length | 10 | 1104838 | 1104838 | 1104838 | 1104838 | 1104838 | 1104838 | 0 |
 | DOM elements | 10 | 585 | 608 | 612 | 613 | 614 | 600 | 12 |
 | Text chars | 10 | 1983 | 1983 | 2055 | 2055 | 2055 | 1997 | 29 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -731,7 +1010,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 124.5 | 127.9 | 132.2 | 132.2 | 132.2 | 128.6 | 2.6 |
 | Idle RSS | 10 | 21.7 | 127.3 | 128.7 | 130.4 | 132.2 | 115.8 | 31.6 |
 | Requests | 10 | 17 | 21 | 24 | 24 | 24 | 21 | 2 |
-| Transferred | 10 | 1104838 | 1132631 | 1132631 | 1132631 | 1132631 | 1129852 | 8338 |
+| Observed Content-Length | 10 | 1104838 | 1132631 | 1132631 | 1132631 | 1132631 | 1129852 | 8338 |
 | DOM elements | 10 | 586 | 612 | 614 | 623 | 632 | 611 | 10 |
 | Text chars | 10 | 1983 | 1983 | 1983 | 1983 | 1983 | 1983 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -751,12 +1030,12 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 203.6 | 234.3 | 240.1 | 244.3 | 248.4 | 233.3 | 10.8 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 0 | — | — | — | — | — | — | — |
-| Transferred | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 10 | 516 | 518 | 542 | 542 | 542 | 526 | 12 |
 | Text chars | 10 | 135161 | 135244 | 136991 | 137011 | 137031 | 135903 | 850 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 10 | 16073 | 16073 | 16073 | 16073 | 16073 | 16073 | 0 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistency 100% · dHash distance to Chrome 14/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistency 100% · dHash distance to Chrome —/64.
 
 ### google-de / oxi / warm — 10/10 ok
 
@@ -771,12 +1050,12 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistenc
 | Peak RSS | 10 | 232.6 | 255.8 | 258.0 | 258.2 | 258.3 | 251.7 | 7.9 |
 | Idle RSS | 10 | 23.0 | 251.2 | 257.6 | 257.9 | 258.1 | 226.9 | 68.7 |
 | Requests | 0 | — | — | — | — | — | — | — |
-| Transferred | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 10 | 442 | 442 | 442 | 442 | 442 | 442 | 0 |
 | Text chars | 10 | 117215 | 117242 | 117272 | 117275 | 117279 | 117244 | 25 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 10 | 16073 | 16073 | 16073 | 16073 | 16073 | 16073 | 0 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistency 100% · dHash distance to Chrome 14/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistency 100% · dHash distance to Chrome —/64.
 
 ### google-de / browserr / cold — 10/10 ok
 
@@ -791,7 +1070,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistenc
 | Peak RSS | 10 | 229.0 | 237.5 | 240.0 | 241.8 | 243.6 | 236.1 | 4.6 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 10 | 49 | 55 | 61 | 61 | 61 | 55 | 6 |
-| Transferred | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 10 | 648 | 649 | 652 | 663 | 674 | 651 | 8 |
 | Text chars | 10 | 1957 | 1957 | 1957 | 1957 | 1957 | 1957 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -811,7 +1090,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 242.0 | 514.1 | 624.7 | 643.8 | 662.9 | 488.6 | 135.6 |
 | Idle RSS | 10 | 81.8 | 455.7 | 601.6 | 611.0 | 620.5 | 429.5 | 167.8 |
 | Requests | 10 | 61 | 61 | 61 | 61 | 61 | 61 | 0 |
-| Transferred | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 10 | 649 | 677 | 677 | 677 | 677 | 674 | 8 |
 | Text chars | 10 | 1957 | 1957 | 1957 | 1957 | 1957 | 1957 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -831,12 +1110,12 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 10 | 816.2 | 913.6 | 936.8 | 955.0 | 973.1 | 899.1 | 43.5 |
 | Idle RSS | 10 | 633.4 | 852.8 | 917.3 | 938.2 | 959.0 | 830.6 | 94.3 |
 | Requests | 10 | 25 | 29 | 29 | 29 | 29 | 28 | 2 |
-| Transferred | 10 | 1317906 | 1338369 | 1346332 | 1359006 | 1371681 | 1337808 | 14065 |
+| Observed Content-Length | 10 | 1317906 | 1338369 | 1346332 | 1359006 | 1371681 | 1337808 | 14065 |
 | DOM elements | 10 | 677 | 701 | 701 | 701 | 701 | 698 | 7 |
 | Text chars | 10 | 267 | 267 | 267 | 267 | 267 | 267 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 10 | 207253 | 207253 | 207253 | 207253 | 207253 | 207253 | 0 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistency 100% · dHash distance to Chrome 17/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistency 100% · dHash distance to Chrome —/64.
 
 ### karl-fail / chrome / cold — 100/100 ok
 
@@ -851,7 +1130,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistenc
 | Peak RSS | 100 | 654.7 | 673.0 | 681.4 | 682.7 | 687.2 | 673.3 | 6.8 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 100 | 9 | 9 | 9 | 9 | 9 | 9 | 0 |
-| Transferred | 100 | 31935 | 38853 | 38853 | 38853 | 38853 | 38784 | 688 |
+| Observed Content-Length | 100 | 31935 | 38853 | 38853 | 38853 | 38853 | 38784 | 688 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 100 | 88.0 | 128.0 | 160.0 | 176.0 | 204.0 | 130.0 | 24.0 |
@@ -871,7 +1150,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 634.3 | 658.8 | 696.2 | 697.1 | 700.4 | 666.8 | 19.5 |
 | Idle RSS | 100 | 276.1 | 535.3 | 695.0 | 697.1 | 700.4 | 560.1 | 104.0 |
 | Requests | 100 | 9 | 9 | 9 | 9 | 9 | 9 | 0 |
-| Transferred | 100 | 38853 | 38853 | 38853 | 38853 | 38853 | 38853 | 0 |
+| Observed Content-Length | 100 | 38853 | 38853 | 38853 | 38853 | 38853 | 38853 | 0 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 100 | 68.0 | 100.0 | 112.4 | 116.0 | 144.0 | 98.6 | 14.3 |
@@ -891,7 +1170,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 970.4 | 1036.0 | 1039.3 | 1039.6 | 1041.1 | 1030.4 | 15.5 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 100 | 5 | 5 | 5 | 5 | 5 | 5 | 0 |
-| Transferred | 100 | 20444 | 20444 | 20444 | 20444 | 20444 | 20444 | 0 |
+| Observed Content-Length | 100 | 20444 | 20444 | 20444 | 20444 | 20444 | 20444 | 0 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 100 | 133.0 | 196.0 | 255.1 | 277.0 | 369.0 | 205.6 | 40.0 |
@@ -911,7 +1190,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 943.0 | 1331.7 | 1613.7 | 1646.4 | 1729.8 | 1324.9 | 199.0 |
 | Idle RSS | 100 | 622.7 | 1193.9 | 1578.9 | 1640.4 | 1716.8 | 1258.2 | 226.6 |
 | Requests | 100 | 5 | 5 | 5 | 5 | 5 | 5 | 0 |
-| Transferred | 100 | 20444 | 20444 | 20444 | 20444 | 20444 | 20444 | 0 |
+| Observed Content-Length | 100 | 20444 | 20444 | 20444 | 20444 | 20444 | 20444 | 0 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 100 | 52.0 | 76.0 | 92.1 | 100.8 | 247.0 | 79.1 | 22.6 |
@@ -931,7 +1210,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 115.4 | 122.7 | 123.3 | 123.6 | 124.0 | 122.5 | 1.2 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 100 | 6 | 6 | 6 | 6 | 7 | 6 | 0 |
-| Transferred | 100 | 151 | 26479 | 26479 | 26479 | 26479 | 26216 | 2620 |
+| Observed Content-Length | 100 | 151 | 26479 | 26479 | 26479 | 26479 | 26216 | 2620 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3346 | 3346 | 3346 | 3346 | 3346 | 3346 | 0 |
 | LCP | 99 | 94.0 | 180.0 | 226.4 | 234.1 | 403.0 | 177.1 | 48.4 |
@@ -951,7 +1230,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 68.0 | 122.5 | 125.2 | 125.6 | 126.5 | 111.0 | 22.5 |
 | Idle RSS | 100 | 67.8 | 122.3 | 125.1 | 125.5 | 126.3 | 110.5 | 22.5 |
 | Requests | 100 | 6 | 6 | 6 | 7 | 7 | 6 | 0 |
-| Transferred | 100 | 26479 | 26479 | 26479 | 26479 | 26479 | 26479 | 0 |
+| Observed Content-Length | 100 | 26479 | 26479 | 26479 | 26479 | 26479 | 26479 | 0 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3346 | 3346 | 3346 | 3346 | 3346 | 3346 | 0 |
 | LCP | 100 | 37.0 | 56.5 | 64.1 | 70.2 | 132.0 | 56.6 | 12.0 |
@@ -971,7 +1250,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 67.0 | 77.7 | 86.2 | 86.7 | 86.9 | 76.5 | 7.5 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 100 | 7 | 7 | 7 | 7 | 7 | 7 | 0 |
-| Transferred | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -991,7 +1270,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 78.0 | 92.0 | 96.1 | 96.6 | 97.8 | 92.3 | 3.1 |
 | Idle RSS | 100 | 44.6 | 91.6 | 95.8 | 96.5 | 97.8 | 91.1 | 5.6 |
 | Requests | 100 | 7 | 7 | 7 | 7 | 7 | 7 | 0 |
-| Transferred | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -1011,7 +1290,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 33.4 | 48.8 | 67.7 | 68.1 | 73.8 | 48.7 | 12.4 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 100 | 9 | 9 | 9 | 9 | 9 | 9 | 0 |
-| Transferred | 100 | 53786 | 53786 | 53786 | 53786 | 53786 | 53786 | 0 |
+| Observed Content-Length | 100 | 53786 | 53786 | 53786 | 53786 | 53786 | 53786 | 0 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -1031,7 +1310,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 38.8 | 77.8 | 78.6 | 78.7 | 79.1 | 75.9 | 5.0 |
 | Idle RSS | 100 | 21.8 | 77.0 | 78.6 | 78.6 | 79.1 | 74.9 | 6.4 |
 | Requests | 100 | 9 | 9 | 9 | 9 | 9 | 9 | 0 |
-| Transferred | 100 | 53786 | 53786 | 53786 | 53786 | 53786 | 53786 | 0 |
+| Observed Content-Length | 100 | 53786 | 53786 | 53786 | 53786 | 53786 | 53786 | 0 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -1051,12 +1330,12 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 42.1 | 75.2 | 75.5 | 75.7 | 76.6 | 72.1 | 8.6 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 0 | — | — | — | — | — | — | — |
-| Transferred | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 5251 | 5251 | 5251 | 5251 | 5251 | 5251 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 100 | 355212 | 355212 | 355212 | 355212 | 355212 | 355212 | 0 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x3040 · frame consistency 100% · dHash distance to Chrome 6/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x3040 · frame consistency 100% · dHash distance to Chrome —/64.
 
 ### karl-fail / oxi / warm — 100/100 ok
 
@@ -1071,12 +1350,12 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x3040 · frame consisten
 | Peak RSS | 100 | 74.8 | 84.5 | 90.5 | 94.4 | 95.3 | 85.0 | 4.6 |
 | Idle RSS | 100 | 23.0 | 81.7 | 87.2 | 91.9 | 92.8 | 81.8 | 7.5 |
 | Requests | 0 | — | — | — | — | — | — | — |
-| Transferred | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 5251 | 5251 | 5251 | 5251 | 5251 | 5251 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 100 | 355212 | 355212 | 355212 | 355212 | 355212 | 355212 | 0 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x3040 · frame consistency 100% · dHash distance to Chrome 6/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x3040 · frame consistency 100% · dHash distance to Chrome —/64.
 
 ### karl-fail / browserr / cold — 96/100 ok
 
@@ -1091,7 +1370,7 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x3040 · frame consisten
 | Peak RSS | 96 | 132.3 | 143.9 | 145.7 | 146.1 | 150.2 | 143.7 | 2.5 |
 | Idle RSS | 0 | — | — | — | — | — | — | — |
 | Requests | 96 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Transferred | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 96 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 96 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -1114,7 +1393,7 @@ Top errors:
 | Peak RSS | 100 | 136.3 | 230.3 | 332.4 | 367.9 | 401.5 | 238.8 | 65.2 |
 | Idle RSS | 100 | 81.8 | 220.7 | 325.2 | 361.3 | 394.8 | 230.3 | 67.2 |
 | Requests | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Transferred | 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Observed Content-Length | 0 | — | — | — | — | — | — | — |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3338 | 3338 | 3338 | 3338 | 3338 | 3338 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
@@ -1134,31 +1413,30 @@ Render: non-blank 100% · complete DOM+text 100% · 1280x800 · frame consistenc
 | Peak RSS | 100 | 389.3 | 707.3 | 971.2 | 987.8 | 1004.3 | 743.6 | 152.7 |
 | Idle RSS | 100 | 389.3 | 703.2 | 958.9 | 983.3 | 1004.3 | 728.8 | 155.7 |
 | Requests | 100 | 9 | 9 | 9 | 9 | 9 | 9 | 0 |
-| Transferred | 100 | 53786 | 53786 | 53786 | 53786 | 53786 | 53786 | 0 |
+| Observed Content-Length | 100 | 53786 | 53786 | 53786 | 53786 | 53786 | 53786 | 0 |
 | DOM elements | 100 | 211 | 211 | 211 | 211 | 211 | 211 | 0 |
 | Text chars | 100 | 3353 | 3353 | 3353 | 3353 | 3353 | 3353 | 0 |
 | LCP | 0 | — | — | — | — | — | — | — |
 | PNG size | 100 | 96995 | 96995 | 96995 | 96995 | 96995 | 96995 | 0 |
-Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistency 100% · dHash distance to Chrome 3/64.
+Render: non-blank 100% · complete DOM+text 100% · 1280x720 · frame consistency 100% · dHash distance to Chrome —/64.
 
 
 _Repeat runs: pass `--baseline path/to/old/summary.json` to add before/after deltas._
 
 ## Methodology
 
-- One visit = start (or reuse) browser → new page → `goto` with `waitUntil: "load"` → 200 ms settle → DOM/Performance probe → PNG screenshot → close.
-- **Cold** starts a fresh process per visit and includes startup. **Warm** reuses one process and opens a new page per visit.
-- CPU = cumulative user+system of the whole process tree, sampled every 100 ms; peak RSS = maximum sum of RSS over that tree. Very short-lived helpers can be missed, so CPU is a lower bound.
-- Network = Playwright request/response events; bytes prefer Resource Timing/content-length. Browserr exposes fetch/XHR only; OxiBrowser's session protocol exposes no per-visit network log.
-- Render checks decode the PNG (luminance σ, colour buckets, dimensions, 64-bit dHash). Render OK = non-blank screenshot plus DOM elements and text.
-- Each visit uses a unique `?bench=…` query. Warm runs share the context cache (realistic agent reuse); cold runs start with an empty cache.
-- Real public pages over the public internet: absolute timings vary with network and Cloudflare colo; ratios matter more. `cf-ray` is in each raw record.
-- Kitesurf runs on a local long-lived `pnpm run dev` Workers server, so cold startup is not measurable and it is warm-only.
+- Cold uses a fresh process. Warm reuses an engine session. Adapter protocols differ in their readiness signals, screenshot scope and instrumentation.
+- Archived totals are sums of recorded phases and a configured settle allowance. New records use elapsed startup, visit and shutdown wall time. Compare within the same timing protocol.
+- CPU and RSS are sampled process-tree measurements. Short-lived helpers and startup CPU can be missed. RSS includes shared resident pages counted for each process.
+- The local fixture uses explicit content checks and a nonblank screenshot. Live render matching checks screenshot, HTTP error status when known, and DOM/text/image counts against Chrome in the same scenario. Same-size screenshots with hashes also require dHash distance ≤28/64. This is a coarse screen for partial output.
+- Transfer is an observed Content-Length sum where available, including possible cached responses. It is not wire traffic.
+- Live pages vary with network, cache, site content and run order. Ratios describe this dataset. See the project README for interpretation.
 
 ## Files
 
 - `raw/<run>__<browser>__<scenario>.jsonl` — one full record per visit.
 - `summary.json` / `summary.csv` — aggregates and flat per-visit table.
 - `screenshots/` — sample visits (1, middle, last).
-- `environment.json` — host, versions, install sizes, latency, Oxi HAR probe.
+- `environment.json` — host, versions, settings, schedule and diagnostic trace paths.
 - `logs/` — browser server stderr.
+- `traces/` — optional Playwright trace archives from separate diagnostic visits.

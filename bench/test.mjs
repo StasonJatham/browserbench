@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { startFixture } from "./fixture.mjs";
-import { loadPlan } from "./config.mjs";
+import { scheduleVisits } from "./lib/schedule.mjs";
+import { loadPlan, parseCli } from "./config.mjs";
 import { killTree } from "./lib/util.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -23,6 +24,10 @@ function run(cmd, args, opts = {}) {
 }
 
 test("CLI overrides plan and validates browsers", () => {
+  assert.deepEqual(loadPlan(parseCli([])).runs[0].browsers, ["chromium", "firefox", "webkit"]);
+  assert.equal(parseCli(["--live"]).fixture, false);
+  assert.throws(() => parseCli(["--fixture", "--live"]), /Choose either/);
+  assert.throws(() => loadPlan(parseCli(["--browsers", "brave"])), /unknown browser: brave/);
   const plan = loadPlan({ url: "https://example.com/", iterations: 3, browsers: ["chrome"], scenarios: ["cold"] });
   assert.equal(plan.runs.length, 1);
   assert.equal(plan.runs[0].iterations, 3);
@@ -47,7 +52,7 @@ test("runner, metrics, plan files and report work end to end", { timeout: 180000
   try {
     const planPath = join(dir, "plan.json");
     await writeFile(planPath, JSON.stringify({
-      defaults: { iterations: 2, browsers: ["chrome", "firefox"], scenarios: ["cold"], settle_ms: 100 },
+      defaults: { iterations: 2, browsers: ["chromium", "firefox"], scenarios: ["cold"], settle_ms: 100 },
       runs: [
         { name: "fixture", url: fixture.url, iterations: 2 },
         { name: "fixture-second", url: fixture.url, iterations: 1 },
@@ -56,9 +61,9 @@ test("runner, metrics, plan files and report work end to end", { timeout: 180000
     const out = join(dir, "results");
     const r = await run(NODE, ["bench/run.mjs", "--plan", planPath, "--out", out], { timeout: 170000 });
     assert.equal(r.code, 0, r.stderr);
-    assert.match(r.stdout, /fixture \/ chrome \/ cold/);
+    assert.match(r.stdout, /INFO block_started run="fixture" browser="chromium" scenario="cold"/);
 
-    for (const [runName, browser, iterations] of [["fixture", "chrome", 2], ["fixture", "firefox", 2], ["fixture-second", "chrome", 1]]) {
+    for (const [runName, browser, iterations] of [["fixture", "chromium", 2], ["fixture", "firefox", 2], ["fixture-second", "chromium", 1]]) {
       const file = join(out, "raw", `${runName}__${browser}__cold.jsonl`);
       assert.ok(existsSync(file), `${file} missing`);
       const recs = (await readFile(file, "utf8")).trim().split("\n").map((l) => JSON.parse(l));
@@ -75,16 +80,101 @@ test("runner, metrics, plan files and report work end to end", { timeout: 180000
       }
     }
 
+    const repeat = await run(NODE, ["bench/run.mjs", "--plan", planPath, "--out", out]);
+    assert.equal(repeat.code, 1);
+    assert.match(repeat.stderr, /Use a fresh --out directory/);
+
     const rep = await run(NODE, ["bench/report.mjs", "--out", out], { timeout: 30000 });
     assert.equal(rep.code, 0, rep.stderr);
     const md = await readFile(join(out, "REPORT.md"), "utf8");
     assert.match(md, /fixture-second/);
     assert.match(md, /Capability matrix/);
     const summary = JSON.parse(await readFile(join(out, "summary.json"), "utf8"));
-    assert.equal(summary.groups["fixture__chrome__cold"].iterations, 2);
-    assert.ok(summary.groups["fixture__chrome__cold"].render_complete_rate > 0);
+    assert.equal(summary.groups["fixture__chromium__cold"].iterations, 2);
+    assert.ok(summary.groups["fixture__chromium__cold"].render_complete_rate > 0);
   } finally {
     await fixture.close();
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("comparison excludes failed attempts and requires same-scenario Chrome data", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "renderbench-report-"));
+  try {
+    const raw = join(dir, "raw");
+    await mkdir(raw);
+    await writeFile(join(dir, "environment.json"), "{}");
+    const record = {
+      ok: true, page: { elements: 40, text_chars: 100 },
+      screenshot: { screenshot_nonblank: true },
+      events: { goto_ms: 100 },
+    };
+    for (const [group, records] of [
+      ["chrome__cold", [record]],
+      ["firefox__cold", [...Array(4).fill(record), { ...record, navigation_status: 503, events: { goto_ms: 10000 } }]],
+      ["firefox__warm", [record]],
+    ]) {
+      await writeFile(join(raw, `fixture__${group}.jsonl`), records.map((r) => JSON.stringify(r)).join("\n"));
+    }
+    const before = await readFile(join(ROOT, "README.md"), "utf8");
+    const result = await run(NODE, ["bench/report.mjs", "--out", dir]);
+    assert.equal(result.code, 0, result.stderr);
+    const { groups } = JSON.parse(await readFile(join(dir, "summary.json"), "utf8"));
+    const cold = groups.fixture__firefox__cold;
+    assert.equal(cold.render_match_rate, 0.8);
+    assert.equal(cold.matched_metrics.navigation_ms.p95, 100);
+    assert.equal(cold.matched_metrics.navigation_ms.n, 4);
+    assert.equal(groups.fixture__firefox__warm.render_match_rate, null);
+    assert.equal(await readFile(join(ROOT, "README.md"), "utf8"), before);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("seeded blocks replay their order and retain all iteration numbers", () => {
+  const groups = ["chromium", "firefox", "webkit"].map((browser, i) => ({
+    run: { name: "fixture" }, browser, scenario: "cold", iterations: i + 6,
+  }));
+  const schedule = scheduleVisits(groups, "smoke");
+  assert.deepEqual(scheduleVisits(groups.toReversed(), "smoke"), schedule);
+  assert.notEqual(schedule[0].browser, schedule[3].browser);
+  for (const group of groups) {
+    const visits = schedule.filter(({ browser }) => browser === group.browser)
+      .flatMap(({ first, count }) => Array.from({ length: count }, (_, i) => first + i));
+    assert.deepEqual(visits, Array.from({ length: group.iterations }, (_, i) => i + 1));
+  }
+});
+
+test("fixture mode records validation, sample traces and a separate Playwright trace", { timeout: 60000 }, async () => {
+  const out = await mkdtemp(join(tmpdir(), "renderbench-fixture-"));
+  try {
+    const result = await run(NODE, ["bench/run.mjs", "--fixture", "--browsers", "chromium",
+      "--scenarios", "warm", "--iterations", "2", "--trace", "--trace-samples", "--out", out]);
+    assert.equal(result.code, 0, result.stderr + result.stdout);
+    const env = JSON.parse(await readFile(join(out, "environment.json"), "utf8"));
+    assert.equal(env.workload.type, "fixture");
+    assert.equal(env.status, "complete");
+    assert.equal(env.schedule.rounds, 2);
+    const trace = await readFile(join(out, env.traces[0].path));
+    assert.equal(trace.subarray(0, 2).toString(), "PK");
+    const visits = (await readFile(join(out, "raw", "fixture__chromium__warm.jsonl"), "utf8")).trim().split("\n").map(JSON.parse);
+    assert.deepEqual(visits.map((visit) => visit.iteration), [1, 2]);
+    for (const visit of visits) {
+      assert.equal(visit.validation.ok, true);
+      assert.ok(visit.cpu.samples.length > 0);
+      assert.equal(visit.cpu.samples.at(-1).cpu_ms, visit.cpu.cpu_total_ms);
+    }
+    assert.ok(existsSync(join(out, "REPORT.md")));
+    assert.match(result.stdout, /INFO visit_finished .*iteration=2 status="ok" nav_ms=[\d.]+/);
+    assert.match(result.stdout, /INFO run_finished status="complete" attempted=2 failed=0 skipped=0 planned=2/);
+    assert.match(result.stdout, /INFO report_written path=/);
+    for (const line of result.stdout.trim().split("\n")) {
+      assert.match(line, /^\d{4}-\d{2}-\d{2}T[\d:.]+Z INFO [a-z_]+/);
+      assert.ok(!line.includes("\x1b"));
+    }
+    const { groups } = JSON.parse(await readFile(join(out, "summary.json"), "utf8"));
+    assert.equal(groups.fixture__chromium__warm.render_match_rate, 1);
+  } finally {
+    await rm(out, { recursive: true, force: true });
   }
 });

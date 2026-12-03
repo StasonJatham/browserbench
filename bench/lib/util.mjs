@@ -33,7 +33,7 @@ export async function waitForHttp(url, timeoutMs = 30000, proc = null) {
 // Kills only the descendants and root of `pid`. Never matches by name, so the
 // user's own browsers are never touched.
 export function killTree(pid) {
-  if (!pid) return;
+  if (!Number.isSafeInteger(pid) || pid <= 1 || pid === process.pid) return;
   const tree = new Map();
   try {
     const out = execFileSync("ps", ["-A", "-o", "pid=,ppid="], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });

@@ -4,14 +4,13 @@ import { summarizeImage } from "./png.mjs";
 export function attachNetwork(page) {
   const requests = new Map();
   const failures = [];
-  const responses = [];
   page.on("request", (r) => {
     requests.set(r, {
       url: r.url(), method: r.method(), resource_type: r.resourceType(),
       started_ms: Date.now(), status: null, size_bytes: null,
     });
   });
-  page.on("response", async (res) => {
+  page.on("response", (res) => {
     const rec = requests.get(res.request());
     if (rec) {
       rec.status = res.status();
@@ -26,7 +25,6 @@ export function attachNetwork(page) {
       rec.from_cache = res.fromServiceWorker?.() ?? null;
       rec.encoded_body_size = h["content-length"] ? +h["content-length"] : null;
     }
-    responses.push(res);
   });
   page.on("requestfailed", (r) => {
     const rec = requests.get(r);
@@ -36,7 +34,6 @@ export function attachNetwork(page) {
   return {
     requests,
     failures,
-    responses,
     summarize() {
       const list = [...requests.values()].map((r) => ({ ...r, started_ms: undefined }));
       const byType = {};
@@ -114,7 +111,7 @@ export async function pageData(page) {
         request_ms: nav.responseStart > nav.requestStart ? +(nav.responseStart - nav.requestStart).toFixed(2) : null,
         download_ms: nav.responseEnd > nav.responseStart ? +(nav.responseEnd - nav.responseStart).toFixed(2) : null,
       } : null,
-      paints: { fcp_ms: paints["first-paint"] ?? null, fp_ms: paints["first-contentful-paint"] ?? paints["first-paint"] ?? null, lcp_ms: b.lcp || null, lcp_element: b.lcp_element || null, cls: b.cls ?? null },
+      paints: { fcp_ms: paints["first-contentful-paint"] ?? null, fp_ms: paints["first-paint"] ?? null, lcp_ms: b.lcp || null, lcp_element: b.lcp_element || null, cls: b.cls ?? null },
       long_tasks: b.long_tasks || [],
       resources,
       errors: b.errors || [],

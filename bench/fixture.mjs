@@ -1,23 +1,13 @@
 import http from "node:http";
-import zlib from "node:zlib";
+import { PNG } from "pngjs";
+
+export const FIXTURE_VERSION = "fixture-v1";
+export const FIXTURE_READY = "Renderbench fixture v1 ready";
 
 function pixelPng(r, g, b) {
-  const w = 8, h = 8;
-  const raw = Buffer.alloc((w * 3 + 1) * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const o = y * (w * 3 + 1) + 1 + x * 3;
-    raw[o] = r; raw[o + 1] = g; raw[o + 2] = b;
-  }
-  const chunk = (type, data) => {
-    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type), data]);
-    const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(body) >>> 0);
-    return Buffer.concat([len, body, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+  const width = 8, height = 8;
+  const data = Buffer.alloc(width * height * 4).fill(Buffer.from([r, g, b, 255]));
+  return PNG.sync.write({ width, height, data }, { colorType: 2 });
 }
 
 const HTML = `<!doctype html><html><head><meta charset="utf-8"><title>renderbench fixture</title>
@@ -34,24 +24,54 @@ img{width:120px;height:120px;image-rendering:pixelated;display:inline-block}
 <script>
 document.getElementById("out").textContent = "js-ok";
 for (let i=0;i<50;i++){const d=document.createElement("div");d.className="card";d.textContent="row "+i;document.querySelector("main").appendChild(d);}
-fetch("/api.json").then(r=>r.json()).then(j=>{document.getElementById("out").textContent="fetch-ok-"+j.ok;});
-const x=new XMLHttpRequest();x.open("GET","/xhr.json");x.send();
+const xhr = new Promise((resolve, reject) => {
+  const x = new XMLHttpRequest();
+  x.open("GET", "/xhr.json");
+  x.onload = () => resolve(x.status === 200 && JSON.parse(x.responseText).xhr === true);
+  x.onerror = reject;
+  x.send();
+});
+const images = [...document.images].map(img => new Promise(resolve => {
+  if (img.complete) resolve(img.naturalWidth === 8);
+  else {
+    img.onload = () => resolve(img.naturalWidth === 8);
+    img.onerror = () => resolve(false);
+  }
+}));
+Promise.all([fetch("/api.json").then(r => r.json()).then(j => j.ok === true), xhr, ...images])
+  .then(results => {
+    const rows = document.querySelectorAll("main > .card").length === 52;
+    const css = getComputedStyle(document.querySelector("header")).backgroundColor === "rgb(17, 34, 51)";
+    if (rows && css && results.every(Boolean)) {
+      document.getElementById("out").textContent = "fixture checks passed";
+      document.title = ${JSON.stringify(FIXTURE_READY)};
+    }
+  });
 </script></main></body></html>`;
 
 export async function startFixture() {
+  const files = new Map([
+    ["/", ["text/html; charset=utf-8", Buffer.from(HTML)]],
+    ["/red.png", ["image/png", pixelPng(220, 30, 30)]],
+    ["/blue.png", ["image/png", pixelPng(30, 60, 220)]],
+    ["/api.json", ["application/json", Buffer.from('{"ok":true}')]],
+    ["/xhr.json", ["application/json", Buffer.from('{"xhr":true}')]],
+  ]);
   const server = http.createServer((req, res) => {
-    if (req.url === "/red.png") return send(res, "image/png", pixelPng(220, 30, 30));
-    if (req.url === "/blue.png") return send(res, "image/png", pixelPng(30, 60, 220));
-    if (req.url.startsWith("/api.json")) return send(res, "application/json", Buffer.from('{"ok":true}'));
-    if (req.url.startsWith("/xhr.json")) return send(res, "application/json", Buffer.from('{"xhr":true}'));
-    send(res, "text/html; charset=utf-8", Buffer.from(HTML));
+    const path = new URL(req.url, "http://127.0.0.1").pathname;
+    const file = files.get(path);
+    if (!file) { res.writeHead(404).end(); return; }
+    send(res, ...file, req.method === "HEAD");
   });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
   const { port } = server.address();
   return { url: `http://127.0.0.1:${port}/`, close: () => new Promise((r) => server.close(r)) };
 }
 
-function send(res, type, body) {
+function send(res, type, body, head) {
   res.writeHead(200, { "content-type": type, "content-length": body.length, "cache-control": "no-store" });
-  res.end(body);
+  res.end(head ? undefined : body);
 }
